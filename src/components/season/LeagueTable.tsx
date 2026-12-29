@@ -86,7 +86,7 @@ export function LeagueTable({ standings, team, isShort = false }: LeagueTablePro
                 </td>
                 {isWide && <td>{row.played}</td>}
                 {isWide && <td>{record(row)}</td>}
-                <td className="bw-table-main">
+                <td>
                   <Score home={row.leaguePointsFor} guest={row.leaguePointsAgainst} size="s" />
                 </td>
                 {isWide && (

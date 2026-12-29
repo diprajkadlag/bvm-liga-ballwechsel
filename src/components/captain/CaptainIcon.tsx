@@ -5,7 +5,6 @@ const PATHS = {
   trash: 'M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7M10.5 10.5v5.5M13.5 10.5v5.5',
   upload: 'M12 15V4M8 7.5 12 3.8l4 3.7M5 20h14',
   minus: 'M6 12h12',
-  plus: 'M12 6v12M6 12h12',
   reset: 'M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9M4.5 4.5V9H9',
 } as const;
 

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Button, IconButton } from '../../design/Button';
 import '../../design/report.css';
 import { hasEnoughInk } from '../../domain/signature';
-import { useDialogA11y } from '../../hooks/useDialogA11y';
+import { useDialogA11y } from '../../design/useDialogA11y';
 import { InkPad } from './InkPad';
 import type { InkSignature, InkStroke } from './ink';
 

@@ -1,11 +1,12 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Button } from '../../design/Button';
 import { SelectField, Switch } from '../../design/Field';
-import { clock, count, dayShort, glueNumber, glueRank } from '../../design/format';
+import { clock, dayShort, glueNumber, glueRank } from '../../design/format';
 import { Icon } from '../../design/Icon';
 import { nameClass } from '../../design/MatchCard';
 import { Empty, Note } from '../../design/States';
 import { createEmptyDisciplines } from '../../domain/scoring';
+import { isCurrentOrAhead } from '../../domain/tieStatus';
 import {
   DISCIPLINE_META,
   DISCIPLINE_ORDER,
@@ -19,20 +20,40 @@ import {
   applyAssignmentToDisciplines,
   autoSortLineup,
   createEmptyLineupAssignment,
+  describeLineupCheck,
   formatLineupForWhatsApp,
+  lookupRosterPlayerByName,
+  lowerTeamsOf,
   swapHerrendoppel,
+  teamCodeOf,
+  UNCHECKED_RULES_NOTE,
   validateLineup,
   type HdComparison,
   type LineupAssignment,
   type LineupValidationResult,
 } from '../../utils/lineupRules';
 import { buildPlayerRecordMap } from '../../utils/playerStats';
+import { copyText } from '../../utils/shareLink';
 
 const NEEDED = { men: 4, women: 2 };
 
 interface Squad {
   men: RankedRosterEntry[];
   women: RankedRosterEntry[];
+}
+
+interface StoredPlan {
+  selected: string[];
+  lineup: Partial<Record<StandardDisciplineCode, string[]>>;
+}
+
+function readPlan(key: string): StoredPlan | null {
+  try {
+    const plan = JSON.parse(localStorage.getItem(key) ?? 'null') as StoredPlan | null;
+    return Array.isArray(plan?.selected) && plan.lineup ? plan : null;
+  } catch {
+    return null;
+  }
 }
 
 interface LineupPlannerProps {
@@ -48,7 +69,22 @@ interface LineupPlannerProps {
 }
 
 /** Plans who plays which discipline and checks the order rules of the league. */
-export function LineupPlanner({
+export function LineupPlanner(props: LineupPlannerProps) {
+  const { team, roster } = props;
+  if (!roster || (roster.men.length === 0 && roster.women.length === 0)) {
+    return (
+      <Empty title="Ohne Meldeliste kein Planer">
+        Für {team.shortName} liegt keine Meldeliste vor. Der Planer braucht die Platzziffern
+        aus dieser Liste.
+      </Empty>
+    );
+  }
+  const planKey = `bvm_ballw_plan_${roster.season}_${team.id}`;
+  return <PlannerBody key={planKey} {...props} planKey={planKey} roster={roster} />;
+}
+
+function PlannerBody({
+  planKey,
   team,
   roster,
   allTeams,
@@ -58,29 +94,75 @@ export function LineupPlanner({
   isCaptainUnlocked,
   onUnlockCaptain,
   onApplyToTie,
-}: LineupPlannerProps) {
-  const own = useMemo<Squad>(
-    () => ({ men: roster?.men ?? [], women: roster?.women ?? [] }),
+}: LineupPlannerProps & { planKey: string; roster: TeamRoster }) {
+  const teamsList = useMemo(() => [...allTeams], [allTeams]);
+
+  // Survives another tab, another page and a reload. `null`: default regular players.
+  const [plan, setPlan] = useState(() => readPlan(planKey));
+  const [openLists, setOpenLists] = useState<readonly string[]>([]);
+  const [showInactive, setShowInactive] = useState(false);
+  const [showLower, setShowLower] = useState(false);
+  const [targetId, setTargetId] = useState('');
+  const [notice, setNotice] = useState<{ place: 'order' | 'share'; text: string } | null>(null);
+  const [isApplying, setIsApplying] = useState(false);
+
+  useEffect(() => {
+    if (!notice) return undefined;
+    const timer = window.setTimeout(() => setNotice(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  const defaultPlayers = useMemo(
+    () => [
+      ...roster.men.filter((p) => p.aktiv).slice(0, NEEDED.men),
+      ...roster.women.filter((p) => p.aktiv).slice(0, NEEDED.women),
+    ],
     [roster],
   );
-  // Players of a lower team may help out in a higher one
-  const lower = useMemo<Squad>(() => {
-    const rosters = allTeams
-      .filter((item) => item.category === team.category && item.number > team.number)
-      .sort((a, b) => a.number - b.number)
-      .map((item) => rostersByTeamId.get(item.id));
+
+  const { selected, lineup } = useMemo(() => {
+    const find = (name = '') =>
+      lookupRosterPlayerByName(name, team.id, rostersByTeamId, teamsList);
+    const assignment = createEmptyLineupAssignment();
+    for (const code of DISCIPLINE_ORDER) {
+      assignment[code] = assignment[code].map((_, i) => find(plan?.lineup[code]?.[i]));
+    }
     return {
-      men: rosters.flatMap((item) => item?.men ?? []),
-      women: rosters.flatMap((item) => item?.women ?? []),
+      selected: plan
+        ? plan.selected.flatMap((name) => find(name) ?? [])
+        : defaultPlayers,
+      lineup: assignment,
     };
-  }, [allTeams, rostersByTeamId, team]);
-  const everybody = useMemo(
-    () =>
-      new Map(
-        [...own.men, ...own.women, ...lower.men, ...lower.women].map((p) => [p.id, p] as const),
+  }, [plan, defaultPlayers, team.id, rostersByTeamId, teamsList]);
+
+  const savePlan = (players: RankedRosterEntry[], nextLineup: LineupAssignment) => {
+    const next: StoredPlan = {
+      selected: [...new Set(players.map((p) => p.name))],
+      lineup: Object.fromEntries(
+        DISCIPLINE_ORDER.map((code) => [
+          code,
+          nextLineup[code].map((p) => p?.name ?? ''),
+        ]),
       ),
-    [lower, own],
-  );
+    };
+    setPlan(next);
+    try {
+      localStorage.setItem(planKey, JSON.stringify(next));
+    } catch {
+      // Without storage the plan stays until the captain leaves this tab
+    }
+  };
+
+  // Players of lower teams may help out in higher ones (youth-aware order)
+  const lower = useMemo<Squad>(() => {
+    const rosters = lowerTeamsOf(team, teamsList).flatMap(
+      (item) => rostersByTeamId.get(item.id) ?? [],
+    );
+    return {
+      men: rosters.flatMap((item) => item.men),
+      women: rosters.flatMap((item) => item.women),
+    };
+  }, [teamsList, rostersByTeamId, team]);
 
   // Who already played this season? They come first, the others on demand.
   const records = useMemo(
@@ -88,32 +170,27 @@ export function LineupPlanner({
     [team.id, teamTies],
   );
 
-  const [presentIds, setPresentIds] = useState<ReadonlySet<string>>(() => regulars(own));
-  const [openLists, setOpenLists] = useState<readonly string[]>([]);
-  const [showInactive, setShowInactive] = useState(false);
-  const [showLower, setShowLower] = useState(false);
-  const [lineup, setLineup] = useState<LineupAssignment>(createEmptyLineupAssignment);
-  const [targetId, setTargetId] = useState('');
-  const [notice, setNotice] = useState<{ place: 'order' | 'share'; text: string } | null>(null);
-  const [isApplying, setIsApplying] = useState(false);
-
   const targets = useMemo(() => {
     const coming = teamTies.filter((t) => t.status === 'scheduled' || t.status === 'live');
     return [...(coming.length > 0 ? coming : teamTies)].sort((a, b) =>
       a.scheduledAt.localeCompare(b.scheduledAt),
     );
   }, [teamTies]);
-  const target = targets.find((tie) => tie.id === targetId) ?? targets[0];
-  const check = useMemo(() => validateLineup(lineup, team.number), [lineup, team.number]);
 
-  if (own.men.length === 0 && own.women.length === 0) {
-    return (
-      <Empty title="Ohne Meldeliste kein Planer">
-        Für {team.shortName} liegt keine Meldeliste vor. Der Planer braucht die Platzziffern
-        aus dieser Liste.
-      </Empty>
-    );
-  }
+  useEffect(() => {
+    if (!targets.some((t) => t.id === targetId)) {
+      const next = targets.find((t) => isCurrentOrAhead(t)) ?? targets[0];
+      setTargetId(next?.id ?? '');
+    }
+  }, [targets, targetId]);
+
+  const target = targets.find((tie) => tie.id === targetId) ?? targets[0];
+
+  const check = useMemo(
+    () => validateLineup(lineup, team.number, team, teamsList),
+    [lineup, team, teamsList],
+  );
+  const verdict = describeLineupCheck(check);
 
   const isYouth = team.category === 'jugend';
   const words = isYouth
@@ -121,40 +198,57 @@ export function LineupPlanner({
     : { men: 'Herren', women: 'Damen' };
   const visible = (list: RankedRosterEntry[]) =>
     showInactive ? list : list.filter((player) => player.aktiv);
-  const hasInactive = [...everybody.values()].some((player) => !player.aktiv);
-  const present = [...presentIds]
-    .map((id) => everybody.get(id))
-    .filter((player): player is RankedRosterEntry => player !== undefined)
-    .sort((a, b) => a.vrlRank - b.vrlRank || a.teamNumber - b.teamNumber);
-  const men = present.filter((player) => player.gender === 'M');
-  const women = present.filter((player) => player.gender === 'F');
-  const isEmpty = check.filledSlots === 0;
+  const hasInactive = [
+    ...roster.men,
+    ...roster.women,
+    ...lower.men,
+    ...lower.women,
+  ].some((player) => !player.aktiv);
 
-  const tell = (place: 'order' | 'share', text: string) => {
-    setNotice({ place, text });
-    window.setTimeout(
-      () => setNotice((current) => (current?.text === text ? null : current)),
-      5000,
+  const [men, women] = useMemo(() => {
+    const sorted = [...selected].sort(
+      (a, b) => a.vrlRank - b.vrlRank || a.teamNumber - b.teamNumber,
+    );
+    return [
+      sorted.filter((player) => player.gender === 'M'),
+      sorted.filter((player) => player.gender === 'F'),
+    ] as const;
+  }, [selected]);
+
+  const isSelected = (player: RankedRosterEntry) =>
+    selected.some((p) => p.name === player.name);
+
+  const togglePresent = (player: RankedRosterEntry) => {
+    if (!isSelected(player)) {
+      savePlan([...selected, player], lineup);
+      return;
+    }
+    const nextLineup: LineupAssignment = { ...lineup };
+    for (const code of DISCIPLINE_ORDER) {
+      nextLineup[code] = nextLineup[code].map((p) =>
+        p?.name === player.name ? null : p,
+      );
+    }
+    savePlan(
+      selected.filter((p) => p.name !== player.name),
+      nextLineup,
     );
   };
 
-  const togglePresent = (player: RankedRosterEntry) => {
-    const next = new Set(presentIds);
-    if (next.has(player.id)) {
-      next.delete(player.id);
-      setLineup((before) => without(before, player.id));
-    } else {
-      next.add(player.id);
-    }
-    setPresentIds(next);
+  const place = (code: StandardDisciplineCode, slot: number, playerId: string) => {
+    const player = selected.find((p) => p.id === playerId) ?? null;
+    savePlan(selected, {
+      ...lineup,
+      [code]: lineup[code].map((entry, index) => (index === slot ? player : entry)),
+    });
   };
 
-  const place = (code: StandardDisciplineCode, slot: number, playerId: string) => {
-    const player = everybody.get(playerId) ?? null;
-    setLineup((before) => ({
-      ...before,
-      [code]: before[code].map((entry, index) => (index === slot ? player : entry)),
-    }));
+  const handleSelectDefaults = () => {
+    // Players who already have a place stay, otherwise their place looks empty
+    const planned = Object.values(lineup)
+      .flat()
+      .filter((p): p is RankedRosterEntry => p !== null);
+    savePlan([...defaultPlayers, ...planned], lineup);
   };
 
   const copy = async () => {
@@ -165,16 +259,27 @@ export function LineupPlanner({
       assignment: lineup,
       validation: check,
     });
-    try {
-      await navigator.clipboard.writeText(text);
-      tell('share', 'Aufstellung kopiert. Füge sie jetzt in WhatsApp ein.');
-    } catch {
-      window.prompt('Text für WhatsApp kopieren:', text);
+    if (await copyText(text, 'Text für WhatsApp kopieren:')) {
+      setNotice({
+        place: 'share',
+        text: 'Aufstellung kopiert. Füge sie jetzt in WhatsApp ein.',
+      });
     }
   };
 
   const apply = async () => {
     if (!target) return;
+    const hasResults = target.disciplines.some(
+      (d) => d.sets.length > 0 || d.outcome !== 'pending',
+    );
+    if (
+      hasResults &&
+      !window.confirm(
+        'Diese Begegnung hat schon Ergebnisse. Die Namen dort trotzdem ersetzen?',
+      )
+    ) {
+      return;
+    }
     setIsApplying(true);
     try {
       const base = createEmptyDisciplines().map(
@@ -184,12 +289,12 @@ export function LineupPlanner({
         ...target,
         disciplines: applyAssignmentToDisciplines(base, lineup, target.isHome),
       });
-      tell(
-        'share',
-        `Aufstellung steht im Spielbericht gegen ${target.opponentName}.${
+      setNotice({
+        place: 'share',
+        text: `Aufstellung steht im Spielbericht gegen ${target.opponentName}.${
           check.filledSlots < check.totalSlots ? ' Leere Plätze blieben dort unverändert.' : ''
         }`,
-      );
+      });
     } finally {
       setIsApplying(false);
     }
@@ -198,7 +303,7 @@ export function LineupPlanner({
   const chips = (title: string, list: RankedRosterEntry[]) => {
     if (list.length === 0) return null;
     const likely = list.filter(
-      (player, index) => index < 6 || presentIds.has(player.id) || records.has(player.name),
+      (player, index) => index < 6 || isSelected(player) || records.has(player.name),
     );
     const isShort = !openLists.includes(title) && list.length - likely.length > 2;
     return (
@@ -210,7 +315,7 @@ export function LineupPlanner({
               key={player.id}
               type="button"
               className="bw-chip"
-              aria-pressed={presentIds.has(player.id)}
+              aria-pressed={isSelected(player)}
               onClick={() => togglePresent(player)}
             >
               {player.name}
@@ -247,8 +352,8 @@ export function LineupPlanner({
           <Tally value={women.length} needed={NEEDED.women} word={words.women} />
         </p>
         <div className="mt-5 grid gap-6 lg:grid-cols-2 lg:gap-x-16">
-          {chips(words.men, visible(own.men))}
-          {chips(words.women, visible(own.women))}
+          {chips(words.men, visible(roster.men))}
+          {chips(words.women, visible(roster.women))}
           {showLower && chips(`Ersatz, ${words.men}`, visible(lower.men))}
           {showLower && chips(`Ersatz, ${words.women}`, visible(lower.women))}
         </div>
@@ -263,15 +368,12 @@ export function LineupPlanner({
           {hasInactive && (
             <Switch label="Inaktive anzeigen" isOn={showInactive} onChange={setShowInactive} />
           )}
-          <Button kind="quiet" onClick={() => setPresentIds(regulars(own))}>
+          <Button kind="quiet" onClick={handleSelectDefaults}>
             Stammkräfte wählen
           </Button>
           <Button
             kind="quiet"
-            onClick={() => {
-              setPresentIds(new Set());
-              setLineup(createEmptyLineupAssignment());
-            }}
+            onClick={() => savePlan([], createEmptyLineupAssignment())}
           >
             Auswahl leeren
           </Button>
@@ -321,11 +423,10 @@ export function LineupPlanner({
                           <option key={player.id} value={player.id}>
                             {optionText(
                               player,
-                              // The closed field shows only the name and the rank
                               player.id === chosen?.id
                                 ? 0
                                 : (check.usageCounts.get(player.id) ?? 0),
-                              team,
+                              roster,
                             )}
                           </option>
                         ))}
@@ -346,8 +447,11 @@ export function LineupPlanner({
           <Button
             icon="sort"
             onClick={() => {
-              setLineup(autoSortLineup);
-              tell('order', 'Herrendoppel und Herreneinzel stehen jetzt nach der Rangliste.');
+              savePlan(selected, autoSortLineup(lineup));
+              setNotice({
+                place: 'order',
+                text: 'Herrendoppel und Herreneinzel stehen jetzt nach der Rangliste.',
+              });
             }}
           >
             Nach Rangliste sortieren
@@ -355,8 +459,11 @@ export function LineupPlanner({
           <Button
             icon="swap"
             onClick={() => {
-              setLineup(swapHerrendoppel);
-              tell('order', '1. HD und 2. HD sind getauscht.');
+              savePlan(selected, swapHerrendoppel(lineup));
+              setNotice({
+                place: 'order',
+                text: '1. HD und 2. HD sind getauscht.',
+              });
             }}
           >
             1. und 2. HD tauschen
@@ -368,7 +475,7 @@ export function LineupPlanner({
           </p>
         )}
         <div className="mt-5" data-testid="lineup-compliance-banner">
-          <Verdict check={check} isEmpty={isEmpty} />
+          <Verdict check={check} verdict={verdict} />
         </div>
       </section>
 
@@ -395,7 +502,9 @@ export function LineupPlanner({
               <Button
                 kind="main"
                 icon={isCaptainUnlocked ? 'check' : 'captain'}
-                disabled={isApplying || (isCaptainUnlocked && (!target || isEmpty))}
+                disabled={
+                  isApplying || (isCaptainUnlocked && (!target || verdict.tone === 'empty'))
+                }
                 onClick={isCaptainUnlocked ? () => void apply() : onUnlockCaptain}
               >
                 {isApplying ? 'Wird übernommen' : 'In den Spielbericht übernehmen'}
@@ -421,36 +530,18 @@ export function LineupPlanner({
   );
 }
 
-/** The first active players of the ranking list. */
-function regulars(squad: Squad): Set<string> {
-  return new Set(
-    [
-      ...squad.men.filter((p) => p.aktiv).slice(0, NEEDED.men),
-      ...squad.women.filter((p) => p.aktiv).slice(0, NEEDED.women),
-    ].map((player) => player.id),
-  );
-}
-
-function without(lineup: LineupAssignment, playerId: string): LineupAssignment {
-  return Object.fromEntries(
-    Object.entries(lineup).map(([code, slots]) => [
-      code,
-      slots.map((player) => (player?.id === playerId ? null : player)),
-    ]),
-  ) as LineupAssignment;
-}
-
 function slotName(code: StandardDisciplineCode, slot: number, slots: number): string {
   if (code === 'GD') return slot === 0 ? 'Herr' : 'Dame';
   return slots === 2 ? `Spieler ${slot + 1}` : 'Spieler/in';
 }
 
-function optionText(player: RankedRosterEntry, used: number, team: Team): string {
+function optionText(player: RankedRosterEntry, used: number, roster: TeamRoster): string {
+  const isOwn = roster.men.includes(player) || roster.women.includes(player);
   return [
     `${player.name} (${player.rangCode})`,
     used > 0 ? `schon ${used}×` : null,
     player.aktiv ? null : 'inaktiv',
-    player.teamNumber > team.number ? `aus Mannschaft ${player.teamNumber}` : null,
+    isOwn ? null : `Team ${teamCodeOf(player)}`,
   ]
     .filter(Boolean)
     .join(', ');
@@ -468,7 +559,8 @@ function Tally({ value, needed, word }: { value: number; needed: number; word: s
 
 /**
  * Both men's doubles at the net with the sum of their ranks. The pair with the
- * smaller sum must play the first doubles.
+ * smaller sum must play the first doubles. With equal sums, the best-ranked man
+ * plays in 1. HD (SpO Anlage 3, Nr. 2.6).
  */
 function PairOrder({ order }: { order: HdComparison }) {
   const { status, hd1Sum, hd2Sum } = order;
@@ -477,8 +569,11 @@ function PairOrder({ order }: { order: HdComparison }) {
   const spoken: Record<HdComparison['status'], ReactNode> = {
     incomplete: 'Das Herrendoppel mit der kleineren Summe der Platzziffern spielt 1. HD.',
     valid: 'Richtig: Das 1. HD hat die kleinere Summe.',
-    equal: 'Beide Summen sind gleich. Die Reihenfolge ist frei.',
-    swapped_error: 'Falsch: Das 2. HD hat die kleinere Summe und muss 1. HD spielen.',
+    equal: `Gleiche Platzziffernsumme (${hd1Sum}): Der bestplatzierte Herr spielt im 1. HD. Die Reihenfolge stimmt.`,
+    swapped_error:
+      hd1Sum === hd2Sum
+        ? `Gleiche Platzziffernsumme (${hd1Sum}): Der bestplatzierte Herr muss im 1. HD spielen — muss getauscht werden!`
+        : `2. HD (${hd2Sum}) hat eine niedrigere Platzziffernsumme als 1. HD (${hd1Sum}) — muss getauscht werden!`,
   };
   if (!isStarted) return <p className="mt-1 text-ink-soft">{spoken.incomplete}</p>;
   return (
@@ -522,21 +617,26 @@ function PairName({
 }
 
 /** All results of the rule check in one place. */
-function Verdict({ check, isEmpty }: { check: LineupValidationResult; isEmpty: boolean }) {
+function Verdict({
+  check,
+  verdict,
+}: {
+  check: LineupValidationResult;
+  verdict: ReturnType<typeof describeLineupCheck>;
+}) {
   const seats = `${check.filledSlots} von ${check.totalSlots} Plätzen besetzt`;
-  if (isEmpty) {
+  if (verdict.tone === 'empty') {
     return <Note>Noch niemand eingetragen. Wähle oben zuerst die Herrendoppel.</Note>;
   }
-  const isFull = check.filledSlots === check.totalSlots;
+  const tone =
+    verdict.tone === 'error'
+      ? 'bad'
+      : verdict.tone === 'warning'
+        ? 'warning'
+        : 'good';
   return (
-    <Note tone={check.isValid ? 'good' : 'bad'}>
-      <p className="font-semibold">
-        {check.isValid
-          ? isFull
-            ? 'Die Aufstellung ist regelkonform.'
-            : 'Bisher ist alles regelkonform.'
-          : `${count(check.errors.length, 'Fehler', 'Fehler')} in der Aufstellung`}
-      </p>
+    <Note tone={tone}>
+      <p className="font-semibold">{verdict.title}</p>
       <p>{seats}</p>
       {check.issues.length > 0 && (
         <ul className="mt-2 list-disc space-y-1.5 pl-4">
@@ -545,6 +645,7 @@ function Verdict({ check, isEmpty }: { check: LineupValidationResult; isEmpty: b
           ))}
         </ul>
       )}
+      <p className="bw-small mt-2">{UNCHECKED_RULES_NOTE}</p>
     </Note>
   );
 }

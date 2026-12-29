@@ -44,7 +44,9 @@ export function TeamList({
     <section>
       <div className="bw-teamlist-head">
         <h2 className="bw-title">{title}</h2>
-        <span aria-hidden="true">Saison</span>
+        <span className="bw-teamlist-season" aria-hidden="true">
+          Saison
+        </span>
         <span aria-hidden="true">Platz</span>
       </div>
       <ul>
@@ -62,7 +64,7 @@ export function TeamList({
                 aria-label={rowLabel(team, place, table.length, next)}
               >
                 <TeamMark team={team} className="bw-teamrow-mark" />
-                <span className="min-w-0">
+                <span className="bw-teamrow-info">
                   <span className="block font-semibold">
                     {team.shortName}
                     {team.id === myTeamId && (
@@ -72,9 +74,12 @@ export function TeamList({
                   <span className="bw-small bw-fit block">{glueNumber(team.division)}</span>
                 </span>
                 {views.length > 0 ? (
-                  <RallySpark flights={views.map((view) => view.flight)} />
+                  <RallySpark
+                    flights={views.map((view) => view.flight)}
+                    className="bw-teamrow-season"
+                  />
                 ) : (
-                  <span className="bw-small bw-teamrow-note">Ergebnisse beim DBV</span>
+                  <span className="bw-small bw-teamrow-season">Ergebnisse beim DBV</span>
                 )}
                 <span className={`bw-teamrow-place ${place === 1 ? 'is-first' : ''}`}>
                   {place ?? ''}

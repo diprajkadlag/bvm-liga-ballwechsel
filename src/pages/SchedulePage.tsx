@@ -114,6 +114,7 @@ export function SchedulePage() {
       : 'all';
   const selectedVenue = (searchParams.get('venue') || 'all') as VenueFilter;
   const selectedStatus = (searchParams.get('status') || 'all') as StatusFilter;
+  const targetDate = searchParams.get('date');
 
   const updateParam = (key: string, value: string) => {
     const next = new URLSearchParams(searchParams);
@@ -273,10 +274,10 @@ export function SchedulePage() {
               icon="calendarAdd"
               disabled={shownTies.length === 0}
               onClick={handleExportIcs}
-              aria-label="Spielplan als .ics exportieren"
+              aria-label="Spielplan in den Kalender speichern"
             >
-              <span className="max-sm:hidden">Kalender (.ics)</span>
-              <span className="sm:hidden">.ics</span>
+              <span className="max-sm:hidden">In den Kalender</span>
+              <span className="sm:hidden">Kalender</span>
             </Button>
           )}
         </div>
@@ -408,6 +409,8 @@ export function SchedulePage() {
                 todayKey={todayKey}
                 now={now}
                 isArchivedSeason={isArchivedSeason}
+                selectedStatus={selectedStatus}
+                targetDate={targetDate}
               />
             ))}
 
@@ -429,7 +432,11 @@ export function SchedulePage() {
                 listKey={listKey}
                 teamsById={teamsById}
                 venuesById={venuesById}
+                todayKey={todayKey}
                 nowMs={nowMs}
+                isArchivedSeason={isArchivedSeason}
+                selectedStatus={selectedStatus}
+                targetDate={targetDate}
                 showTeamMark={showTeamMarkInList}
                 onOpenComments={setCommentDialogTie}
               />

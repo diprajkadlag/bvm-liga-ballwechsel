@@ -49,7 +49,9 @@ export function NoMatchDay({ cancelled, now }: NoMatchDayProps) {
   const allResults = (
     <ButtonLink
       kind="quiet"
-      to={withSeasonParam(`/spielplan?${team ? `team=${team.id}&` : ''}status=completed`)}
+      to={withSeasonParam(
+        `/spielplan?${team ? `team=${team.id}&` : 'cat=all&team=all&'}status=completed`,
+      )}
     >
       Alle Ergebnisse
     </ButtonLink>

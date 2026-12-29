@@ -13,7 +13,10 @@ export function Footer() {
   const { canPromptInstall, isIosSafari, isInstalled, promptInstall, openIosHelp } =
     usePwaInstall();
   const stamp = useMemo(() => {
-    const latest = getLatestSyncTimestamp([standings, ties]);
+    const latest = getLatestSyncTimestamp([
+      standings,
+      ties.filter((t) => t.syncSource === 'github-sync'),
+    ]);
     return latest ? `${dayShort(latest)}, ${clock(latest)}` : null;
   }, [standings, ties]);
 
@@ -30,7 +33,7 @@ export function Footer() {
           <p>
             {isArchivedSeason
               ? 'Die Saison ist abgeschlossen.'
-              : 'Neue Ergebnisse kommen samstags um 22.30 Uhr, sonntags um 20.30 Uhr und montags um 7 Uhr.'}
+              : 'Abgleich: täglich gegen 7:00 und 22:30 Uhr, sonntags auch gegen 20:30 Uhr'}
           </p>
           {!isArchivedSeason && (
             <p className="mt-1">

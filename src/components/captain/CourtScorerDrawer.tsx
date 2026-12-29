@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Button, IconButton } from '../../design/Button';
 import '../../design/captain.css';
 import { TabLine } from '../../design/Choice';
@@ -101,6 +101,61 @@ function initialActiveSet(sets: readonly SetScore[]): number {
     return idx + 1;
   }
   return Math.min(idx, 2);
+}
+
+function FitScoreNumber({
+  score,
+  maxDigits,
+  isLeading,
+  popKey,
+}: {
+  score: number;
+  maxDigits: number;
+  isLeading: boolean;
+  popKey?: string;
+}) {
+  const boxRef = useRef<HTMLSpanElement>(null);
+  const probeRef = useRef<HTMLSpanElement>(null);
+  const probeText = maxDigits >= 2 ? '88' : '8';
+
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const probe = probeRef.current;
+    if (!box || !probe) return undefined;
+
+    const measure = () => {
+      box.style.setProperty('--sc-fit', '1');
+      const availW = box.clientWidth - 16; // 8 px of air on both sides
+      const availH = box.clientHeight - 2;
+      const rect = probe.getBoundingClientRect();
+      const fitW = availW > 0 && rect.width > availW ? availW / rect.width : 1;
+      const fitH = availH > 0 && rect.height > availH ? availH / rect.height : 1;
+      const fit = Math.min(1, fitW, fitH);
+      if (fit < 1) {
+        box.style.setProperty('--sc-fit', fit.toFixed(4));
+      }
+    };
+
+    measure();
+    const ro =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(box);
+    document.fonts?.ready.then(measure).catch(() => {});
+    return () => ro?.disconnect();
+  }, [probeText]);
+
+  return (
+    <span
+      ref={boxRef}
+      key={popKey}
+      className={`bw-sc-pad-num ${isLeading ? 'is-leading' : ''} ${popKey ? 'is-pop' : ''}`}
+    >
+      <span ref={probeRef} className="bw-sc-pad-probe" aria-hidden="true">
+        {probeText}
+      </span>
+      <span>{score}</span>
+    </span>
+  );
 }
 
 export function CourtScorerDrawer({
@@ -518,6 +573,11 @@ export function CourtScorerDrawer({
     const isServing = server === side && !isSpecialWalkover;
     const didPop = poppedSide?.side === side;
 
+    const maxDigits = Math.max(
+      String(currentSet.home).length,
+      String(currentSet.away).length,
+    );
+
     return (
       <button
         key={side}
@@ -534,12 +594,12 @@ export function CourtScorerDrawer({
           </span>
         </span>
 
-        <span
-          key={didPop ? `${side}-${poppedSide.count}` : side}
-          className={`bw-sc-pad-num ${isLeading ? 'is-leading' : ''} ${didPop ? 'is-pop' : ''}`}
-        >
-          {score}
-        </span>
+        <FitScoreNumber
+          score={score}
+          maxDigits={maxDigits}
+          isLeading={isLeading}
+          popKey={didPop ? `${side}-${poppedSide.count}` : undefined}
+        />
 
         <span className="bw-sc-pad-foot">
           {isWon ? (
@@ -1078,7 +1138,7 @@ export function CourtScorerDrawer({
               <span>Gespeichert</span>
             </>
           ) : (
-            <span>Auto-Save aktiv</span>
+            <span>Speichert automatisch</span>
           )}
         </div>
 

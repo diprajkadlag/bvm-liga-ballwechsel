@@ -550,14 +550,12 @@
     font-weight: 680;
     color: var(--ink);
   }
-  /* Desktop: wrap filter chips cleanly instead of clipping at the right edge */
-  @media (width >= 48rem) {
-    .bw-scroll.bw-fb-filters {
-      flex-wrap: wrap;
-      overflow-x: visible;
-      margin-inline: 0;
-      padding-inline: 0;
-    }
+  /* Wrap filter chips cleanly on every screen width so nothing runs off-screen */
+  .bw-scroll.bw-fb-filters {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    margin-inline: 0;
+    padding-inline: 0;
   }
 
   .bw-fb-list {

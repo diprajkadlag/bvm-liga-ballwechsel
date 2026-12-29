@@ -276,35 +276,6 @@
     color: var(--ink);
   }
 
-  .bw-check {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 2.75rem;
-    cursor: pointer;
-  }
-  .bw-check > input {
-    appearance: none;
-    flex: none;
-    width: 1.5rem;
-    height: 1.5rem;
-    border: 1.5px solid var(--edge);
-    border-radius: 0.375rem;
-    background: var(--surface);
-    cursor: pointer;
-  }
-  .bw-check > input:checked {
-    border-color: var(--ink);
-    background: var(--ink);
-  }
-  .bw-check > input:checked::before {
-    content: "";
-    display: block;
-    height: 100%;
-    background: var(--air);
-    clip-path: polygon(15% 52%, 25% 41%, 42% 58%, 75% 21%, 86% 32%, 42% 79%);
-  }
-
   .bw-switch {
     display: inline-flex;
     align-items: center;
@@ -453,6 +424,8 @@
     font-weight: 430;
     text-wrap: balance;
     overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 9;
   }
   .bw-name:last-child {
     text-align: right;
@@ -560,6 +533,9 @@
     line-height: 1.2;
     font-weight: 600;
     text-wrap: balance;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 9;
   }
   /* "gegen" and "bei" stay quiet, the name of the opponent leads */
   .bw-at {
@@ -709,7 +685,7 @@
     color: var(--ink-soft);
   }
   .bw-loading {
-    min-height: 60vh;
+    min-height: 100dvh;
     color: var(--ink-soft);
   }
 
@@ -727,6 +703,12 @@
   }
   .bw-note-good > svg {
     color: var(--opponent);
+  }
+  .bw-note-warning {
+    box-shadow: inset 3px 0 0 var(--warn);
+  }
+  .bw-note-warning > svg {
+    color: var(--warn);
   }
   .bw-note-bad > svg {
     color: var(--bvm);
@@ -762,16 +744,20 @@
     padding: 0.875rem 0.75rem 0.5rem 1.25rem;
   }
   .bw-dialog-body {
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 0.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
   }
   .bw-dialog-foot {
+    flex: none;
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
     padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
     border-top: 2px solid var(--ink);
+    background: var(--air);
   }
   @media (width >= 40rem) {
     .bw-scrim {
@@ -812,6 +798,27 @@
     }
     .bw-names {
       column-gap: 0.375rem;
+    }
+  }
+
+  @media (width < 20rem) {
+    .bw-page {
+      padding-inline: 0.75rem;
+    }
+    .bw-scroll {
+      margin-inline: -0.75rem;
+      padding-inline: 0.75rem;
+    }
+    .bw-rally {
+      margin-inline: -0.75rem;
+    }
+    .bw-rows {
+      --row-first: 2.25rem;
+      --row-court: 3rem;
+      --row-score: 3.25rem;
+    }
+    .bw-row-mark {
+      --mark: 2.25rem;
     }
   }
 

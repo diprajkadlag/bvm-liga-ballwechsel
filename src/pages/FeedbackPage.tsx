@@ -36,7 +36,7 @@ type FilterMode =
 
 const CATEGORY_LABEL: Record<FeedbackCategory, { label: string; short: string }> = {
   improvement: { label: 'Verbesserung', short: 'Verbesserung' },
-  bug: { label: 'Fehler / Bug', short: 'Fehler' },
+  bug: { label: 'Fehler', short: 'Fehler' },
   suggestion: { label: 'Vorschlag', short: 'Vorschlag' },
   praise: { label: 'Lob', short: 'Lob' },
 };
@@ -46,7 +46,7 @@ const AREA_OPTIONS = [
   'Live',
   'Spielplan',
   'Spielbericht / PDF',
-  'Live-Scoring',
+  'Punkte-Eingabe',
   'Teams',
   '1. BV Mülheim 1',
   '1. BV Mülheim 2',
@@ -105,17 +105,18 @@ function logReason(reason?: string) {
 function syncMeta(source: FeedbackSyncSource): { icon: IconName; label: string } {
   if (source === 'live') return { icon: 'connected', label: 'Live für alle' };
   if (source === 'rules_needed') return { icon: 'offline', label: 'Nicht verbunden' };
-  if (source === 'offline') return { icon: 'offline', label: 'Offline gepuffert' };
+  if (source === 'offline') return { icon: 'offline', label: 'Offline gespeichert' };
   return { icon: 'device', label: 'Lokal' };
 }
 
-export function FeedbackPage() {
+export function FeedbackPage({ visit }: { visit?: string } = {}) {
   const { isUnlocked } = useCaptainAuth();
   const { teams, adapterMode } = useLeagueData();
   const isCloudMode = adapterMode === 'firebase';
 
   const authorInputRef = useRef<HTMLInputElement>(null);
   const messageInputRef = useRef<HTMLTextAreaElement>(null);
+  const wasOpenRef = useRef(false);
 
   const [entries, setEntries] = useState<FeedbackEntry[]>([]);
   const [syncSource, setSyncSource] = useState<FeedbackSyncSource>('local');
@@ -148,6 +149,19 @@ export function FeedbackPage() {
     return unsubscribe;
   }, []);
 
+  useEffect(() => {
+    const wasOpen = wasOpenRef.current;
+    wasOpenRef.current = true;
+    if (!window.location.hash.includes('section=dokumentation')) return undefined;
+    const timer = window.setTimeout(() => {
+      if (!wasOpen && window.scrollY > 0) return;
+      document
+        .getElementById('hilfe')
+        ?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [visit]);
+
   const handleManualSync = async () => {
     setRetryingSync(true);
     const res = await syncPendingFeedbackToCloud();
@@ -175,7 +189,7 @@ export function FeedbackPage() {
       'Live',
       'Spielplan',
       'Spielbericht / PDF',
-      'Live-Scoring',
+      'Punkte-Eingabe',
       'Teams',
     ];
     const teamLabels = sortTeamsCanonical(teams).map((t) => t.name);
@@ -277,10 +291,10 @@ export function FeedbackPage() {
         result.source === 'live'
           ? 'Vielen Dank! Dein Feedback ist jetzt für alle sichtbar.'
           : result.source === 'rules_needed'
-            ? 'Nur auf diesem Gerät gespeichert. Das Feedback-Board nimmt gerade keine Einträge an.'
+            ? 'Nur auf diesem Gerät gespeichert. Die Feedback-Seite nimmt gerade keine Einträge an.'
             : isCloudMode
-              ? 'Nur auf diesem Gerät gespeichert. Bitte Internet oder Werbeblocker prüfen und dann „Jetzt synchronisieren“ antippen.'
-              : 'Vielen Dank! Dein Feedback wurde lokal gespeichert.',
+              ? 'Nur auf diesem Gerät gespeichert. Bitte Internet oder Werbeblocker prüfen und dann „Jetzt senden“ antippen.'
+              : 'Vielen Dank! Dein Feedback wurde auf diesem Gerät gespeichert.',
     });
   };
 
@@ -337,7 +351,7 @@ export function FeedbackPage() {
           >
             <SectionHead
               id="feedback-form-heading"
-              title="Rückmeldung schreiben"
+              title="Feedback schreiben"
             />
 
             <form
@@ -347,10 +361,10 @@ export function FeedbackPage() {
             >
               {syncSource === 'rules_needed' && (
                 <Note tone="warning">
-                  Das Feedback-Board nimmt gerade keine Einträge an. Neue
+                  Die Feedback-Seite nimmt gerade keine Einträge an. Neue
                   Einträge bleiben so lange auf diesem Gerät.
                   {isUnlocked &&
-                    ' Für den Betreiber: Bitte die Datei firestore.rules in der Firebase Console veröffentlichen.'}
+                    ' Für den Betreiber: Bitte die Schreibrechte der Datenbank prüfen.'}
                 </Note>
               )}
 
@@ -458,7 +472,7 @@ export function FeedbackPage() {
           >
             <SectionHead
               id="feedback-board-heading"
-              title="Alle Rückmeldungen"
+              title="Bisheriges Feedback"
               lead={
                 <span className="bw-fb-counts">
                   <span>
@@ -516,9 +530,7 @@ export function FeedbackPage() {
                       disabled={retryingSync}
                       onClick={() => void handleManualSync()}
                     >
-                      {retryingSync
-                        ? 'Synchronisiere …'
-                        : 'Jetzt synchronisieren'}
+                      {retryingSync ? 'Sende …' : 'Jetzt senden'}
                     </Button>
                   </div>
                 </Note>

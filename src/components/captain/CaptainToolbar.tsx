@@ -62,7 +62,6 @@ export function CaptainToolbar({
     text: string;
   } | null>(null);
   const [confirmComplete, setConfirmComplete] = useState(false);
-  const [confirmAction, setConfirmAction] = useState<'match' | 'cache' | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const summary = summarizeTie(tie);
@@ -142,11 +141,12 @@ export function CaptainToolbar({
   };
 
   const handleExport = () => {
+    const filename = `ties_${formatIsoDateForFilename(new Date().toISOString())}.json`;
     downloadFile(
       new Blob([onExportJson()], { type: 'application/json' }),
-      `ties_${formatIsoDateForFilename(new Date().toISOString())}.json`,
+      filename,
     );
-    setMessage({ type: 'ok', text: 'JSON-Backup: Download gestartet.' });
+    setMessage({ type: 'ok', text: `Download gestartet: ${filename}` });
   };
 
   const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -158,20 +158,21 @@ export function CaptainToolbar({
     if (result.ok) {
       setMessage({
         type: 'ok',
-        text: `${result.importedCount} Begegnung(en) importiert (${result.skippedCount} übersprungen).`,
+        text: `${result.importedCount} Begegnung(en) geladen (${result.skippedCount} übersprungen).`,
       });
     } else {
       setMessage({
         type: 'err',
-        text: result.error ?? 'Import fehlgeschlagen.',
+        text: result.error ?? 'Die Sicherung konnte nicht geladen werden.',
       });
     }
   };
 
-  const executeResetMatch = async () => {
+  const handleResetMatch = async () => {
     if (!onResetMatch) return;
-    setConfirmAction(null);
     const isOnline = adapterMode === 'firebase';
+    const promptText = `Alle Eingaben zu dieser Begegnung${isOnline ? ' auf allen Geräten' : ''} löschen? Spielstände, Namen, Gegner-Link und Unterschriften werden entfernt. Danach gilt wieder der Stand von turnier.de.`;
+    if (!window.confirm(promptText)) return;
     const didReset = await onResetMatch();
     if (didReset !== false) {
       setConfirmComplete(false);
@@ -187,27 +188,24 @@ export function CaptainToolbar({
     }
   };
 
-  const executeResetLocal = async () => {
-    setConfirmAction(null);
+  const handleResetLocal = async () => {
+    const isOnline = adapterMode === 'firebase';
+    const unsentNotice =
+      pendingCount > 0
+        ? ` Achtung: Noch nicht gesendete Eingaben gehen dabei verloren (Anzahl: ${pendingCount}).`
+        : '';
+    const promptText = isOnline
+      ? `Nur die auf diesem Gerät gespeicherten Daten leeren? Die online gespeicherten Spielstände bleiben erhalten und werden neu geladen.${unsentNotice}`
+      : 'Achtung: Alle auf diesem Gerät gespeicherten Spielstände und Gegner-Aufstellungen werden unwiderruflich gelöscht. Vorher bei Bedarf mit „Sicherung speichern“ sichern. Fortfahren?';
+    if (!window.confirm(promptText)) return;
     await onResetLocal();
     setMessage({
       type: 'ok',
-      text:
-        adapterMode === 'firebase'
-          ? 'Browser-Cache geleert.'
-          : 'Lokale Änderungen gelöscht.',
+      text: isOnline
+        ? 'Zwischenspeicher geleert.'
+        : 'Lokale Änderungen gelöscht.',
     });
   };
-
-  const isOnline = adapterMode === 'firebase';
-  const resetMatchPrompt = `Alle Eingaben zu dieser Begegnung${isOnline ? ' auf allen Geräten' : ''} löschen? Spielstände, Namen, Gegner-Link und Unterschriften werden entfernt. Danach gilt wieder der Stand von turnier.de.`;
-  const unsentNotice =
-    pendingCount > 0
-      ? ` Achtung: Noch nicht gesendete Eingaben gehen dabei verloren (Anzahl: ${pendingCount}).`
-      : '';
-  const resetCachePrompt = isOnline
-    ? `Nur den lokalen Browser-Cache leeren? Cloud-Spielstände bleiben erhalten und werden neu geladen.${unsentNotice}`
-    : 'Achtung (Lokal-Modus): Alle lokal gespeicherten Spielstände und Gegner-Aufstellungen in diesem Browser werden unwiderruflich gelöscht. Vorher bei Bedarf mit „Export JSON“ sichern. Fortfahren?';
 
   // Highlight the single most useful next action for the captain right now
   const shouldStartLive =
@@ -422,7 +420,7 @@ export function CaptainToolbar({
 
             <div className="flex flex-wrap gap-2">
               <Button icon="download" onClick={handleExport}>
-                Export JSON
+                Sicherung speichern
               </Button>
 
               <button
@@ -431,7 +429,7 @@ export function CaptainToolbar({
                 onClick={() => fileInputRef.current?.click()}
               >
                 <CaptainIcon name="upload" size={20} />
-                <span>Import JSON</span>
+                <span>Sicherung laden</span>
               </button>
               <input
                 ref={fileInputRef}
@@ -444,7 +442,7 @@ export function CaptainToolbar({
               {onResetMatch && (
                 <button
                   type="button"
-                  onClick={() => setConfirmAction('match')}
+                  onClick={() => void handleResetMatch()}
                   className="bw-btn bw-btn-danger"
                 >
                   <CaptainIcon name="reset" size={20} />
@@ -454,42 +452,13 @@ export function CaptainToolbar({
 
               <button
                 type="button"
-                onClick={() => setConfirmAction('cache')}
+                onClick={() => void handleResetLocal()}
                 className="bw-btn bw-btn-plain"
               >
                 <CaptainIcon name="trash" size={20} />
-                <span>Browser-Cache leeren</span>
+                <span>Zwischenspeicher leeren</span>
               </button>
             </div>
-
-            {confirmAction && (
-              <div role="alert">
-                <Note tone="bad">
-                  <p className="bw-cap-wrap">
-                    {confirmAction === 'match'
-                      ? resetMatchPrompt
-                      : resetCachePrompt}
-                  </p>
-                  <div className="bw-cap-confirm-actions">
-                    <Button
-                      kind="main"
-                      onClick={() =>
-                        void (confirmAction === 'match'
-                          ? executeResetMatch()
-                          : executeResetLocal())
-                      }
-                    >
-                      {confirmAction === 'match'
-                        ? 'Ja, Eingaben löschen'
-                        : 'Ja, Cache leeren'}
-                    </Button>
-                    <Button onClick={() => setConfirmAction(null)}>
-                      Abbrechen
-                    </Button>
-                  </div>
-                </Note>
-              </div>
-            )}
           </div>
         )}
       </div>

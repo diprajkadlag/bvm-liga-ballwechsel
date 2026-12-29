@@ -128,11 +128,27 @@ export function glueRank(text: string): string {
   return text.replace(/(\d)-(\d)/g, '$1\u2060-\u2060$2');
 }
 
+/** Short words of the league, written out: "SpH" = Sporthalle, "TH" = Turnhalle. */
+export function expandHallName(raw: string): string {
+  return raw
+    .replace(/\bSpH\b\.?/g, 'Sporthalle')
+    .replace(/\bTH\b\.?/g, 'Turnhalle')
+    .replace(/\ba\.d\.\s*/g, 'an der ')
+    .replace(/Städt\.\s*/g, 'Städtisches ')
+    .replace(/Gymn\./g, 'Gymnasium')
+    .replace(/-RS\b/g, '-Realschule')
+    .replace(/-GS\b/g, '-Gesamtschule')
+    .replace(/\bGS\b/g, 'Gesamtschule')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 /** Many halls are only called "Sporthalle". Then the street is the real name. */
 export function hallName(venue: Venue): string {
-  return venue.name.trim().toLowerCase() === 'sporthalle'
+  const name = expandHallName(venue.name);
+  return name.toLowerCase() === 'sporthalle' && venue.street
     ? `Sporthalle ${venue.street}`
-    : venue.name;
+    : name;
 }
 
 /** "Ludwig-Wolker-Str. 35, 45468 Mülheim an der Ruhr" */

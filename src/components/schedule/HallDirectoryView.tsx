@@ -255,10 +255,16 @@ export function HallDirectoryView({
     );
   };
 
-  const awayCount = useGrowingCount(
+  const {
+    count: awayCount,
+    hasMore: hasMoreHalls,
+    loadMore: loadMoreHalls,
+    sentinelRef: hallSentinelRef,
+  } = useGrowingCount(
     awayHalls.length,
     `${isArchivedSeason}-${query}`,
     window.innerWidth >= 768 ? 160 : 280,
+    { initial: 16, step: 16 },
   );
   const visibleAwayHalls = awayHalls.slice(0, awayCount);
 
@@ -310,6 +316,17 @@ export function HallDirectoryView({
               <div className="bw-sp-hall-grid">
                 {visibleAwayHalls.map(renderHall)}
               </div>
+              {hasMoreHalls && (
+                <div ref={hallSentinelRef} className="bw-sp-window-row mt-6">
+                  <button
+                    type="button"
+                    className="bw-sp-window-btn"
+                    onClick={loadMoreHalls}
+                  >
+                    Weitere Hallen anzeigen ({awayHalls.length - awayCount})
+                  </button>
+                </div>
+              )}
             </section>
           )}
         </div>

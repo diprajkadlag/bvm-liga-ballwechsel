@@ -66,8 +66,9 @@ export function NextMatch({ view, team, venue, now }: NextMatchProps) {
             Route
           </ButtonAnchor>
         )}
-        <Button icon="calendarAdd" onClick={saveDate} aria-label="Termin in den Kalender">
-          Kalender
+        <Button icon="calendarAdd" onClick={saveDate} aria-label="Termin in den Kalender speichern">
+          <span className="max-sm:hidden">In den Kalender</span>
+          <span className="sm:hidden">Kalender</span>
         </Button>
         <ButtonLink kind="quiet" to={withSeasonParam(`/match/${tie.id}`)}>
           Zum Spiel

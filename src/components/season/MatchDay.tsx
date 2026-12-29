@@ -52,14 +52,54 @@ export function MatchDay({ dateKey, isToday, ties, now }: MatchDayProps) {
   const large = first && (isLive || first.views.length <= LARGE) ? first : undefined;
   const lines = groups.filter((group) => group !== large);
 
+  const activeDayTies = ties.filter((tie) => tie.status !== 'cancelled');
+  const liveCount = activeDayTies.filter((tie) => tie.status === 'live').length;
+  const openTodayCount = activeDayTies.filter(
+    (tie) => tie.status !== 'completed',
+  ).length;
+  const finishedTodayCount = activeDayTies.length - openTodayCount;
+
+  const todayTitle =
+    liveCount > 0
+      ? 'Live-Spieltag'
+      : openTodayCount > 0
+        ? 'Heutiger Spieltag'
+        : 'Ergebnisse von heute';
+  const todaySummary =
+    liveCount > 0
+      ? [
+          `${liveCount} aktive ${liveCount === 1 ? 'Begegnung' : 'Begegnungen'} heute`,
+          openTodayCount > liveCount ? `${openTodayCount - liveCount} weitere` : null,
+          finishedTodayCount > 0 ? `${finishedTodayCount} beendet` : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : openTodayCount > 0
+        ? [
+            `${openTodayCount} ${openTodayCount === 1 ? 'Begegnung' : 'Begegnungen'} heute`,
+            finishedTodayCount > 0 ? `${finishedTodayCount} beendet` : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        : `${finishedTodayCount} ${finishedTodayCount === 1 ? 'Begegnung' : 'Begegnungen'} beendet`;
+
   return (
     <>
       <header className="pt-6 md:pt-10">
-        <h1 className="bw-display">
-          <span aria-hidden="true">{dayShort(dayToIso(dateKey))}</span>
-          <span className="sr-only">{formatFullDateHeading(dateKey)}</span>
-        </h1>
-        <p className="bw-lead mt-2 font-normal">{daySentence(all, isToday)}</p>
+        {isToday ? (
+          <>
+            <h1 className="bw-display">{todayTitle}</h1>
+            <p className="bw-lead mt-2 font-normal">{todaySummary}</p>
+          </>
+        ) : (
+          <>
+            <h1 className="bw-display">
+              <span aria-hidden="true">{dayShort(dayToIso(dateKey))}</span>
+              <span className="sr-only">{formatFullDateHeading(dateKey)}</span>
+            </h1>
+            <p className="bw-lead mt-2 font-normal">{daySentence(all, false)}</p>
+          </>
+        )}
       </header>
 
       {canFilter && (
@@ -160,7 +200,7 @@ function daySentence(views: readonly MatchView[], isToday: boolean): string {
   const number = (...states: MatchState[]) =>
     views.filter((view) => states.includes(view.state)).length;
   const live = number('live');
-  const coming = number('upcoming');
+  const coming = number('upcoming', 'postponed');
   const begun = number('begun');
   const missing = number('open', 'missing');
   const cancelled = number('cancelled');

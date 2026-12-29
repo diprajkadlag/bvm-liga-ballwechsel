@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Button } from './Button';
 import { Flight } from './Flight';
 import { Icon, type IconName } from './Icon';
@@ -48,13 +48,24 @@ export function LoadError({
   message,
   onRetry,
 }: LoadErrorProps) {
+  useEffect(() => {
+    console.warn('[data] Spieldaten nicht geladen:', message);
+  }, [message]);
+
+  const isOffline =
+    typeof navigator !== 'undefined' && navigator.onLine === false;
+
   return (
     <div role="alert" className="bw-state">
       <div className="bw-state-court">
         <Flight flight={{ kind: 'lost' }} />
       </div>
       <h1 className="bw-lead">{title}</h1>
-      <p className="bw-state-text">{message}</p>
+      <p className="bw-state-text">
+        {isOffline
+          ? 'Du bist offline und die Spieldaten sind auf dem Gerät noch nicht gespeichert.'
+          : 'Meistens hilft ein neuer Versuch. Bleibt die Meldung, schreib uns bitte über „Feedback“.'}
+      </p>
       <div className="mt-4">
         <Button kind="main" onClick={onRetry}>
           Erneut versuchen

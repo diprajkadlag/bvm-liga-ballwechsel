@@ -363,7 +363,11 @@
     min-width: 0;
   }
   .bw-disc-set-awarded {
+    font-weight: 350;
     color: var(--ink-soft);
+  }
+  .bw-disc-set-awarded .is-more {
+    font-weight: inherit;
   }
   .bw-disc-edit-tag {
     display: inline-flex;
@@ -610,35 +614,16 @@
   .bw-match-lower {
     display: grid;
     align-items: start;
-    gap: 3.25rem 4rem;
+    gap: 2.75rem 4rem;
   }
-  .bw-match-lower-extra {
+  .bw-match-lower-col {
     display: grid;
-    gap: 3rem;
+    gap: 2.75rem;
+    min-width: 0;
   }
   @media (width >= 60rem) {
-    .bw-match-lower {
+    .bw-match-lower:not(.is-single) {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-    .bw-match-lower.has-comments {
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-      grid-template-areas:
-        "comments table"
-        "extra    table";
-    }
-    .bw-match-lower.has-comments.has-long-comments {
-      grid-template-areas:
-        "comments table"
-        "comments extra";
-    }
-    .bw-match-lower.has-comments > .bw-match-lower-comments {
-      grid-area: comments;
-    }
-    .bw-match-lower.has-comments > .bw-match-lower-table {
-      grid-area: table;
-    }
-    .bw-match-lower.has-comments > .bw-match-lower-extra {
-      grid-area: extra;
     }
   }
 
@@ -749,6 +734,14 @@
 
   /* Outer screens & enlarged displays (280–319 px): no sideways scroll */
   @media (width < 20rem) {
+    .bw-disc-item.is-live {
+      padding: 0.75rem;
+      margin-inline: -0.75rem;
+    }
+    .bw-disc-btn {
+      padding: 0.5rem;
+      margin-inline: -0.5rem;
+    }
     .bw-match-page .bw-table .bw-table-mark {
       display: none;
     }

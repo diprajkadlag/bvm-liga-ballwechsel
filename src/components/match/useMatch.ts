@@ -426,7 +426,7 @@ export function useMatch(tieId: string, guestToken: string | null) {
       isLineupChecked,
       isOfficialResult,
       lineupCheck,
-      report: isDecided ? reportState : null,
+      report: isDecided || reportState !== 'open' ? reportState : null,
       isStillPlanned:
         tie.status === 'scheduled' &&
         disciplines.some((d) => d.sets.length > 0 || d.outcome !== 'pending'),

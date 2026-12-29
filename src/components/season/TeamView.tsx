@@ -156,8 +156,9 @@ export function TeamView({ team, tab, onTab, onMine, now }: TeamViewProps) {
               title="Mini-Mannschaften brauchen keinen Planer"
               action={<Button onClick={() => onTab('meldeliste')}>Zur Meldeliste</Button>}
             >
-              Sie spielen 6 Disziplinen (1. D, 2. D und 1. bis 4. E). Die Regel mit den
-              Platzziffern gilt hier nicht.
+              Mini-Mannschaften spielen 6 geschlechtsneutrale Disziplinen (1. D, 2. D, 1. E,
+              2. E, 3. E, 4. E). Dafür gibt es hier keinen Planer. Nutze die Meldeliste oder
+              trage die Aufstellung direkt in der Begegnung ein.
             </Empty>
           ) : (
             <Suspense fallback={<Loading text="Planer wird geladen" />}>

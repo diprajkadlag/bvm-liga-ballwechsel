@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTodayKey } from '../components/live/useTodayKey';
 import { DayLine } from '../components/season/DayLine';
 import { MatchDay } from '../components/season/MatchDay';
 import { NoMatchDay } from '../components/season/NoMatchDay';
@@ -21,7 +22,7 @@ export function LivePage() {
     useLeagueData();
   const [params, setParams] = useSearchParams();
   const now = useNow();
-  const today = getBerlinDateKey(now);
+  const today = useTodayKey();
 
   const days = useMemo(
     () => buildLiveDateStrip(ties, today, myTeamId),

@@ -68,20 +68,6 @@ interface SwitchProps {
   onChange: (isOn: boolean) => void;
 }
 
-/** Yes or no in a form. It counts when the person sends the form. */
-export function CheckField({ label, isOn, onChange }: SwitchProps) {
-  return (
-    <label className="bw-check">
-      <input
-        type="checkbox"
-        checked={isOn}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      {label}
-    </label>
-  );
-}
-
 /** On or off, at once. The shuttle lies on the side that counts. */
 export function Switch({ label, isOn, onChange }: SwitchProps) {
   return (

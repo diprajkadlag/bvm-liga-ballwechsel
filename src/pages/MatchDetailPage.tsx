@@ -174,14 +174,30 @@ function MatchPage({ tieId }: { tieId: string }) {
   );
 
   const commentChars = ownComments.reduce((sum, item) => sum + item.text.length, 0);
-  const hasLongComments = ownComments.length > 3 || commentChars > 650;
-  const hasLowerComments = (isPlayed || isLive) && ownComments.length > 0;
-  const hasLowerExtra =
-    otherLegs.length > 0 || !isBefore || (ownComments.length === 0 && Boolean(officialUrl));
+  // Calibrated height estimates at 1280 px (~540 px column width) so no column leaves > 300 px empty
+  const commentsHeight =
+    ownComments.length > 0
+      ? 48 + ownComments.length * 46 + Math.round(commentChars * 0.24)
+      : 0;
+  const tableHeight = standings ? 140 + standings.rows.length * 52 : 0;
+  const venueHeight = !isBefore ? 210 : 0;
+  const otherLegsHeight = otherLegs.length > 0 ? 120 : 0;
+
+  // Huge comment threads (e.g. 9 comments / 2300 chars) sit full-width below the balanced grid
+  const commentsFullWidth = ownComments.length > 0 && commentsHeight > 850;
+  const hasLowerComments =
+    (isPlayed || isLive) && ownComments.length > 0 && !commentsFullWidth;
+  // Decision #8: put Rückspiel/Hinspiel and Halle under Kommentare. Only move Halle
+  // under Tabelle when Kommentare + Rückspiel + Halle would exceed Tabelle by > 280 px.
+  const venueUnderTable =
+    hasLowerComments &&
+    Boolean(standings && standings.rows.length > 0) &&
+    !isBefore &&
+    commentsHeight + otherLegsHeight + venueHeight - tableHeight > 280;
 
   const commentsSection = ownComments.length > 0 && (
     <section
-      className={hasLowerComments ? 'bw-match-lower-comments' : 'bw-section'}
+      className={hasLowerComments ? undefined : 'bw-section'}
       aria-labelledby="match-comments-heading"
     >
       <SectionHead
@@ -205,10 +221,7 @@ function MatchPage({ tieId }: { tieId: string }) {
   );
 
   const standingsSection = standings && standings.rows.length > 0 && (
-    <section
-      className={hasLowerComments ? 'bw-match-lower-table' : undefined}
-      aria-labelledby="match-table-heading"
-    >
+    <section aria-labelledby="match-table-heading">
       <SectionHead
         id="match-table-heading"
         title={isArchivedSeason ? 'Abschlusstabelle' : 'Tabelle'}
@@ -233,7 +246,7 @@ function MatchPage({ tieId }: { tieId: string }) {
   const otherLegsSection = otherLegs.length > 0 && (
     <section aria-labelledby="match-other-leg-heading">
       <SectionHead id="match-other-leg-heading" title={otherLegTitle} />
-      <MatchRows>
+      <MatchRows hasNet={otherLegs.some((other) => other.status !== 'cancelled')}>
         {otherLegs.map((other) => (
           <MatchRow
             key={other.id}
@@ -245,6 +258,40 @@ function MatchPage({ tieId }: { tieId: string }) {
       </MatchRows>
     </section>
   );
+
+  const venueSection = !isBefore && (
+    <section aria-labelledby="match-venue-heading">
+      <SectionHead id="match-venue-heading" title="Halle" />
+      <MatchVenue hall={hall} onSaveCalendar={match.saveCalendar} />
+    </section>
+  );
+
+  const officialSection = ownComments.length === 0 && officialUrl && (
+    <section aria-labelledby="match-official-heading">
+      <SectionHead id="match-official-heading" title="Verband" />
+      <ButtonAnchor kind="quiet" icon="external" href={officialUrl}>
+        Begegnung auf dbv.turnier.de öffnen
+      </ButtonAnchor>
+    </section>
+  );
+
+  const leftColumnBlocks = hasLowerComments
+    ? [commentsSection, otherLegsSection, !venueUnderTable && venueSection].filter(
+        Boolean,
+      )
+    : [standingsSection].filter(Boolean);
+
+  const rightColumnBlocks = hasLowerComments
+    ? [standingsSection, venueUnderTable && venueSection].filter(Boolean)
+    : [otherLegsSection, venueSection, officialSection].filter(Boolean);
+
+  // Before a match with only a tiny other-leg block next to a tall table, stack full-width instead of leaving empty air
+  const singleColLower =
+    !hasLowerComments &&
+    Boolean(standingsSection) &&
+    !venueSection &&
+    !officialSection &&
+    tableHeight - otherLegsHeight > 280;
 
   return (
     <div className="bw-match-page pt-2">
@@ -397,51 +444,28 @@ function MatchPage({ tieId }: { tieId: string }) {
         </section>
       ) : null}
 
-      {/* Lower two-column band: comments (when played/live), standings, other leg, hall */}
-      {(hasLowerComments || standingsSection || hasLowerExtra) && (
+      {/* Lower two-column band: balanced columns (<= 300 px difference at 1280 px) */}
+      {(leftColumnBlocks.length > 0 || rightColumnBlocks.length > 0) && (
         <div
           className={`bw-section bw-match-lower ${
-            hasLowerComments && standingsSection
-              ? `has-comments ${hasLongComments ? 'has-long-comments' : ''}`
+            singleColLower ||
+            leftColumnBlocks.length === 0 ||
+            rightColumnBlocks.length === 0
+              ? 'is-single'
               : ''
           }`}
         >
-          {hasLowerComments && commentsSection}
-          {standingsSection}
-
-          {hasLowerExtra && (
-            <div className="bw-match-lower-extra">
-              {otherLegsSection}
-
-              {!isBefore && (
-                <section aria-labelledby="match-venue-heading">
-                  <SectionHead id="match-venue-heading" title="Halle" />
-                  <MatchVenue
-                    hall={hall}
-                    onSaveCalendar={match.saveCalendar}
-                  />
-                </section>
-              )}
-
-              {ownComments.length === 0 && officialUrl && (
-                <section aria-labelledby="match-official-heading">
-                  <SectionHead
-                    id="match-official-heading"
-                    title="Verband"
-                  />
-                  <ButtonAnchor
-                    kind="quiet"
-                    icon="external"
-                    href={officialUrl}
-                  >
-                    Begegnung auf dbv.turnier.de öffnen
-                  </ButtonAnchor>
-                </section>
-              )}
-            </div>
+          {leftColumnBlocks.length > 0 && (
+            <div className="bw-match-lower-col">{leftColumnBlocks}</div>
+          )}
+          {rightColumnBlocks.length > 0 && (
+            <div className="bw-match-lower-col">{rightColumnBlocks}</div>
           )}
         </div>
       )}
+
+      {/* Very long comment threads sit full-width below so no column stays empty */}
+      {(isPlayed || isLive) && commentsFullWidth && commentsSection}
 
       {/* Quiet captain unlock at the end for non-archived, non-guest visits */}
       {!canEdit && !isArchivedSeason && !guestToken && (

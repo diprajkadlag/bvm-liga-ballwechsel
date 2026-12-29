@@ -55,16 +55,31 @@ interface MatchCourtProps {
   drawKey?: string;
   /** The last point of a live match. A new count sends the shuttle over the net. */
   point?: { side: Side; count: number };
+  /** Trim empty sky on cancelled or upcoming cards in dense lists. */
+  isCompact?: boolean;
 }
 
 /** The court with both teams on their base line and the flight between them. */
-export function MatchCourt({ view, team, size = 'card', drawKey, point }: MatchCourtProps) {
+export function MatchCourt({
+  view,
+  team,
+  size = 'card',
+  drawKey,
+  point,
+  isCompact = false,
+}: MatchCourtProps) {
   const shared = { isOff: view.state === 'cancelled', className: 'bw-end' };
   const own = <TeamMark team={team} clubName={view.ownName} {...shared} />;
   const opponent = <TeamMark clubName={view.opponentName} {...shared} />;
   return (
     <div className={`bw-court bw-court-${size}`}>
-      <Flight flight={view.flight} size={size} drawKey={drawKey} point={point} />
+      <Flight
+        flight={view.flight}
+        size={size}
+        drawKey={drawKey}
+        point={point}
+        isCompact={isCompact || view.state === 'cancelled'}
+      />
       {view.tie.isHome ? own : opponent}
       {view.tie.isHome ? opponent : own}
     </div>
@@ -103,6 +118,15 @@ export function MatchMiddle({
 }) {
   if (view.score) {
     return <Score home={view.score[0]} guest={view.score[1]} size={size} />;
+  }
+  if (view.state === 'open' || view.state === 'missing') {
+    return (
+      <span className={`bw-score bw-score-${size}`} aria-label="Noch kein Ergebnis">
+        <span>–</span>
+        <span className="bw-score-sign"> : </span>
+        <span>–</span>
+      </span>
+    );
   }
   if (view.state === 'upcoming') {
     return (

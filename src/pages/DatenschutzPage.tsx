@@ -50,7 +50,8 @@ export function DatenschutzPage() {
               BVM Liga setzt <strong>keine Werbe- oder Analyse-Cookies</strong>{' '}
               ein. Im lokalen Speicher Ihres Browsers (
               <code className="bw-sheet-code">localStorage</code> /{' '}
-              <code className="bw-sheet-code">sessionStorage</code> / Cache)
+              <code className="bw-sheet-code">sessionStorage</code> /
+              Zwischenspeicher)
               liegen nur Daten, die die App für ihre Funktionen braucht:
               Einstellungen (Design, Farben, „Mein Team“), Seiten und
               Spieldaten für die Nutzung ohne Internet, die Anmeldung und die
@@ -81,18 +82,18 @@ export function DatenschutzPage() {
 
           <div className="bw-sheet-block">
             <h2>
-              5. Optionales Echtzeit-Backend (Firebase Firestore) &amp; Feedback
+              5. Optionaler Online-Abgleich (Firebase Firestore) &amp; Feedback
             </h2>
             <p>
               Aktueller Modus:{' '}
               <strong>
                 {adapterMode === 'firebase'
-                  ? 'Cloud Live-Sync aktiv (Google Firebase Firestore)'
+                  ? 'Online-Abgleich aktiv (Google Firebase Firestore)'
                   : 'Lokal-Modus aktiv (keine externe Datenbank)'}
               </strong>
               . Wird Firebase Firestore konfiguriert, erfolgt die
-              Live-Synchronisation von Spielergebnissen, Gegner-Aufstellungen
-              und des öffentlichen Feedback-Boards über Infrastruktur der Google
+              Live-Übertragung von Spielergebnissen, Gegner-Aufstellungen
+              und des öffentlichen Feedback-Bereichs über Infrastruktur der Google
               Ireland Limited / Google LLC. Einträge im Bereich{' '}
               <strong>Feedback</strong> (Name, Kategorie, Nachricht) sind für
               alle Besucher sichtbar.

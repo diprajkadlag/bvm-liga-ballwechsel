@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { useDialogA11y } from '../hooks/useDialogA11y';
+import { useDialogA11y } from './useDialogA11y';
 import { IconButton } from './Button';
 
 interface DialogProps {

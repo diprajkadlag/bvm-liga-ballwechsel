@@ -126,13 +126,24 @@ export function DisciplineList({
                     />
                   ))
                 ) : state === 'walkover' && winner ? (
-                  <Score
-                    home={winner === 'home' ? 1 : 0}
-                    guest={winner === 'guest' ? 1 : 0}
-                    size="s"
-                  />
+                  <>
+                    <span className="bw-score bw-score-s bw-disc-set-awarded">
+                      <span>{winner === 'home' ? 21 : 0}</span>
+                      <span className="bw-score-sign">:</span>
+                      <span>{winner === 'guest' ? 21 : 0}</span>
+                    </span>
+                    <span className="bw-score bw-score-s bw-disc-set-awarded">
+                      <span>{winner === 'home' ? 21 : 0}</span>
+                      <span className="bw-score-sign">:</span>
+                      <span>{winner === 'guest' ? 21 : 0}</span>
+                    </span>
+                  </>
                 ) : state === 'none' ? (
-                  <Score home={0} guest={0} size="s" />
+                  <span className="bw-score bw-score-s bw-disc-set-awarded">
+                    <span>0</span>
+                    <span className="bw-score-sign">:</span>
+                    <span>0</span>
+                  </span>
                 ) : null}
                 {editable && (
                   <span className="bw-disc-edit-tag" aria-hidden="true">

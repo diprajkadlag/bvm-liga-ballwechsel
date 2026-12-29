@@ -1,15 +1,15 @@
-import { memo } from 'react';
+import { memo, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { useOfficialComments } from '../../context/OfficialCommentsContext';
 import { Flight } from '../../design/Flight';
 import { clock, count, dayNumeric, hallName, weekday } from '../../design/format';
-import { Icon } from '../../design/Icon';
 import { LiveTag, nameClass } from '../../design/MatchCard';
 import { describeTie, type MatchView } from '../../design/matchView';
 import { Score } from '../../design/Score';
 import { TeamMark } from '../../design/TeamMark';
 import { collectTieNotes } from '../../domain/tieNotes';
+import { getBerlinDateKey } from '../../domain/timezone';
 import type { Team, Tie, Venue } from '../../types/domain';
 
 interface TieListCardProps {
@@ -21,6 +21,8 @@ interface TieListCardProps {
   showTeamMark?: boolean;
   /** Opens a dialog with full comments and remarks for this tie. */
   onOpenComments?: (tie: Tie) => void;
+  /** Optional ref for scroll anchoring when earlier matches open above. */
+  itemRef?: RefObject<HTMLElement | null>;
 }
 
 const SHORT_WORD: Partial<Record<MatchView['state'], string>> = {
@@ -43,6 +45,7 @@ export const TieListCard = memo(function TieListCard({
   nowMs = Date.now(),
   showTeamMark = true,
   onOpenComments,
+  itemRef,
 }: TieListCardProps) {
   const { withSeasonParam } = useLeagueData();
   const { comments } = useOfficialComments();
@@ -85,6 +88,8 @@ export const TieListCard = memo(function TieListCard({
 
   return (
     <li
+      ref={itemRef as RefObject<HTMLLIElement | null> | undefined}
+      data-schedule-date={getBerlinDateKey(tie.scheduledAt)}
       className="bw-row bw-sp-list-item"
       data-state={state}
       data-kind={kind}
@@ -164,8 +169,7 @@ export const TieListCard = memo(function TieListCard({
             aria-label={`${count(noteCount, 'Kommentar oder Hinweis', 'Kommentare und Hinweise')} anzeigen`}
             onClick={() => onOpenComments(tie)}
           >
-            <Icon name="info" size={14} />
-            <span>{count(noteCount, 'Kommentar', 'Kommentare')}</span>
+            {count(noteCount, 'Kommentar', 'Kommentare')}
           </button>
         </div>
       )}

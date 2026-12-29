@@ -111,19 +111,13 @@ export const TieMatchCard = memo(function TieMatchCard({
       data-state={view.state}
     >
       <div className="bw-sp-card-top">
-        <span className="min-w-0">
-          {team ? (
-            <>
-              {glueNumber(team.division)}, {tie.matchday}. Spieltag
-            </>
-          ) : (
-            <>{tie.matchday}. Spieltag</>
-          )}
-        </span>
+        {team
+          ? `${glueNumber(team.division)}, ${tie.matchday}. Spieltag`
+          : `${tie.matchday}. Spieltag`}
         {isMyTeam && (
           <span className="bw-sp-card-mine">
             <Icon name="star" size={14} isFilled />
-            <span>Mein Team</span>
+            Mein Team
           </span>
         )}
       </div>
@@ -133,7 +127,7 @@ export const TieMatchCard = memo(function TieMatchCard({
         className="bw-match-link"
         aria-label={view.sentence}
       >
-        <MatchCourt view={view} team={team} drawKey={`sp-${tie.id}`} />
+        <MatchCourt view={view} team={team} drawKey={`sp-${tie.id}`} isCompact />
         <div className="bw-names">
           <span
             className={`bw-name ${strength('home')} ${teamNameClass(view.homeName)}`}
@@ -239,8 +233,7 @@ export const TieMatchCard = memo(function TieMatchCard({
             aria-label={`${count(commentCount, 'Kommentar', 'Kommentare')} auf turnier.de`}
             onClick={() => setCommentsOpen((prev) => !prev)}
           >
-            <Icon name="info" size={16} />
-            <span>{count(commentCount, 'Kommentar', 'Kommentare')}</span>
+            {count(commentCount, 'Kommentar', 'Kommentare')}
           </button>
         )}
 
@@ -250,7 +243,7 @@ export const TieMatchCard = memo(function TieMatchCard({
           aria-expanded={expanded}
           onClick={() => setExpanded((prev) => !prev)}
         >
-          <span>{expanded ? 'Weniger' : 'Details'}</span>
+          {expanded ? 'Weniger' : 'Details'}
         </button>
 
         {isUpcoming && displayVenue && (
@@ -260,8 +253,7 @@ export const TieMatchCard = memo(function TieMatchCard({
             rel="noopener noreferrer"
             className="bw-sp-card-act"
           >
-            <Icon name="route" size={16} />
-            <span>Route</span>
+            Route
           </a>
         )}
 
@@ -271,8 +263,7 @@ export const TieMatchCard = memo(function TieMatchCard({
             className="bw-sp-card-act"
             onClick={handleDownloadIcs}
           >
-            <Icon name="calendarAdd" size={16} />
-            <span>Kalender</span>
+            Kalender
           </button>
         )}
       </div>
@@ -377,7 +368,10 @@ function DisciplinePreview({
                 ))
               ) : (
                 <span className="bw-sp-set">
-                  {ev.displaySets.join(', ') || 'offen'}
+                  {disc.outcome === 'home_walkover_win' ||
+                  disc.outcome === 'away_walkover_win'
+                    ? `Kampflos, ${ev.displaySets.join(' ')}`
+                    : ev.displaySets.join(' ') || 'offen'}
                 </span>
               )}
             </span>

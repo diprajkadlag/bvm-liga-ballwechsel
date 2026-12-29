@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button, IconButton } from '../../design/Button';
 import { Dialog } from '../../design/Dialog';
-import { glueNumber } from '../../design/format';
+import { expandHallName, glueNumber } from '../../design/format';
 import { Icon } from '../../design/Icon';
 import '../../design/report.css';
 import { Score } from '../../design/Score';
@@ -823,7 +823,7 @@ export function MatchReportModal({
                 onToggle={() => setShowDetailsAfterCheck((open) => !open)}
               >
                 {content.venue && (
-                  <p className="bw-small mb-3">{content.venue}</p>
+                  <p className="bw-small mb-3">{expandHallName(content.venue)}</p>
                 )}
                 {detailsFields}
               </Disclosure>
@@ -839,7 +839,7 @@ export function MatchReportModal({
                     Angaben prüfen
                   </h3>
                   {content.venue && (
-                    <span className="bw-small">{content.venue}</span>
+                    <span className="bw-small">{expandHallName(content.venue)}</span>
                   )}
                 </div>
                 {detailsFields}

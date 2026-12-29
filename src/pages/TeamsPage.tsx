@@ -85,7 +85,6 @@ export function TeamsPage() {
       else next.set(key, value);
     }
     setParams(next, { replace: !isNewPage });
-    if (isNewPage) window.scrollTo(0, 0);
   };
   const openTeam = (teamId: string) =>
     update({ team: teamId, cat: null, tab: team ? tab : null }, !team);

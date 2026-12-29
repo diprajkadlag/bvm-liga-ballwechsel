@@ -212,9 +212,9 @@ export function describeTie(
       isPlayed: false,
       score: null,
       flight: { kind: 'lost' },
-      word: 'Ergebnis fehlt',
-      longWord: 'Ergebnis fehlt',
-      sentence: `${meeting}, beendet, das Ergebnis fehlt, ${day}`,
+      word: 'Offen',
+      longWord: 'Ergebnis offen',
+      sentence: `${meeting}, beendet, das Ergebnis ist offen, ${day}`,
     };
   }
 
@@ -238,7 +238,7 @@ export function describeTie(
       isPlayed: false,
       score: hasScore ? [homeMatches, awayMatches] : null,
       flight: { kind: 'lost' },
-      word: 'Ergebnis offen',
+      word: 'Offen',
       longWord: 'Ergebnis offen',
       sentence: `${meeting}, gespielt, das Ergebnis ist noch offen, ${day}`,
     };

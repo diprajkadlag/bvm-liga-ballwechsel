@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { IconButton } from '../../design/Button';
-import { useDialogA11y } from '../../hooks/useDialogA11y';
+import { useDialogA11y } from '../../design/useDialogA11y';
 import '../../design/captain.css';
 
 interface FullScreenProps {

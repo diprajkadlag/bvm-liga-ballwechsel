@@ -54,9 +54,11 @@ export function MatchRow({ view, to, team, showDay = false, venue, meta }: Match
         ? view.longWord
         : state === 'begun'
           ? `seit ${time}`
-          : state === 'upcoming'
-            ? venue && !tie.isHome && hallName(venue)
-            : time,
+          : state === 'open' || state === 'missing'
+            ? 'Offen'
+            : state === 'upcoming'
+              ? venue && !tie.isHome && hallName(venue)
+              : time,
   ]
     .filter(Boolean)
     .join(', ');
@@ -90,6 +92,12 @@ export function MatchRow({ view, to, team, showDay = false, venue, meta }: Match
         <span className="bw-row-score">
           {score ? (
             <Score home={score[0]} guest={score[1]} size="m" />
+          ) : state === 'open' || state === 'missing' ? (
+            <span className="bw-score bw-score-m" aria-label="Noch kein Ergebnis">
+              <span>–</span>
+              <span className="bw-score-sign"> : </span>
+              <span>–</span>
+            </span>
           ) : (
             <span className="bw-row-word">{SHORT[state] ?? time}</span>
           )}
@@ -115,9 +123,9 @@ export function OpponentName({
 }
 
 const SHORT: Partial<Record<MatchView['state'], string>> = {
-  begun: 'offen',
-  open: 'offen',
-  missing: 'fehlt',
-  cancelled: 'abgesagt',
-  postponed: 'verlegt',
+  begun: 'Offen',
+  open: 'Offen',
+  missing: 'Offen',
+  cancelled: 'Abgesagt',
+  postponed: 'Verlegt',
 };

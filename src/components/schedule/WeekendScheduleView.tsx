@@ -9,6 +9,7 @@ import {
   dayLong,
   dayNumeric,
   dayToIso,
+  expandHallName,
   hallName,
   weekday,
 } from '../../design/format';
@@ -226,7 +227,8 @@ export function WeekendScheduleView({
                 className="not-first:mt-3"
               >
                 <p className="font-semibold">
-                  Heimspieltag in {hall ? hallName(hall) : cluster.venueName},{' '}
+                  Heimspieltag in{' '}
+                  {hall ? hallName(hall) : expandHallName(cluster.venueName)},{' '}
                   {dayLong(dayToIso(cluster.dateKey))}
                 </p>
                 <div className="bw-sp-wk-cluster-links">

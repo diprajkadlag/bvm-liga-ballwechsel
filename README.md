@@ -25,11 +25,14 @@ sofort. Auf dieser Seite ist jedes Spiel ein Flug über das Netz, und eine Saiso
 | Der Ball hängt an der Netzkante | Unentschieden |
 | gepunktete Linie | Das Spiel kommt noch |
 
+Die Regeln für Farben, Schrift und Aufbau stehen in [DESIGN.md](DESIGN.md).
+
 ## Was in der Vorschau anders ist
 
 - Die Daten sind vom 28.12.2026. Sie ändern sich nicht.
 - Nachnamen sind gekürzt.
 - Alles, was jemand einträgt, bleibt nur im eigenen Browser. Andere sehen es nicht.
+- Der Spielplan beginnt beim nächsten Spieltag. Ein Knopf darüber zeigt die früheren Spiele.
 - Kapitän-Code zum Ausprobieren: `1234`
 
 ## Dieses Design auf die echte Seite bringen

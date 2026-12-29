@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, type ReactNode } from 'react';
-import { Link, useLocation, useNavigationType } from 'react-router-dom';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useCaptainAuth } from '../../context/CaptainAuthContext';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -11,6 +11,7 @@ import { InstallAppBanner } from '../pwa/InstallAppBanner';
 import { Footer } from './Footer';
 import { SeasonSwitcher } from './SeasonSwitcher';
 import { SyncState } from './SyncState';
+import { useIsPageSlow, usePageChange } from './usePageChange';
 
 type NavId = 'teams' | 'live' | 'spielplan' | 'feedback';
 
@@ -21,19 +22,21 @@ const NAV: readonly { id: NavId; to: string; label: string; icon: IconName }[] =
   { id: 'feedback', to: '/feedback', label: 'Feedback', icon: 'more' },
 ];
 
+/** Name of each page for the window title and for the screen reader. */
+const PAGE_NAMES: Record<string, string> = {
+  live: 'Live',
+  spielplan: 'Spielplan',
+  match: 'Spielbericht',
+  feedback: 'Feedback',
+  impressum: 'Impressum',
+  datenschutz: 'Datenschutz',
+};
+
 function activeNav(pathname: string): NavId | null {
   if (pathname === '/' || pathname.startsWith('/teams')) return 'teams';
   if (pathname.startsWith('/live')) return 'live';
   if (pathname.startsWith('/spielplan') || pathname.startsWith('/match')) return 'spielplan';
   return pathname.startsWith('/feedback') ? 'feedback' : null;
-}
-
-/** A new page starts at the top. "Back" keeps the place of the reader. */
-function useScrollToTop(pathname: string) {
-  const type = useNavigationType();
-  useLayoutEffect(() => {
-    if (type !== 'POP') window.scrollTo(0, 0);
-  }, [pathname, type]);
 }
 
 /** Colour of the browser bar. The theme context sets its own value first. */
@@ -49,15 +52,31 @@ function useBrowserColor(theme: 'light' | 'dark') {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { theme, toggleTheme } = useTheme();
-  const { ties, isArchivedSeason, seasons, selectSeason, withSeasonParam } =
-    useLeagueData();
+  const {
+    ties,
+    isArchivedSeason,
+    seasons,
+    selectSeason,
+    withSeasonParam,
+    syncStatus,
+    pendingCount,
+  } = useLeagueData();
   const { isUnlocked, openPinModal, lock } = useCaptainAuth();
   const { pathname } = useLocation();
   const active = activeNav(pathname);
   const liveCount = useMemo(() => ties.filter((t) => t.status === 'live').length, [ties]);
   const currentId = seasons.find((s) => s.status === 'active')?.id;
 
-  useScrollToTop(pathname);
+  const [, section = '', tieId = ''] = pathname.split('/');
+  const openedTie =
+    section === 'match' ? ties.find((t) => t.id === tieId) : undefined;
+  const pageName = openedTie
+    ? `${openedTie.homeTeamName} – ${openedTie.awayTeamName}`
+    : (PAGE_NAMES[section] ?? 'Mannschaften');
+  const mainRef = useRef<HTMLElement>(null);
+  usePageChange(mainRef, pageName);
+  const isPageSlow = useIsPageSlow();
+
   useBrowserColor(theme);
 
   const links = NAV.map((item) => (
@@ -86,7 +105,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <button
         type="button"
         className="bw-skip bw-btn bw-btn-main"
-        onClick={() => document.getElementById('inhalt')?.focus()}
+        onClick={() => mainRef.current?.focus()}
       >
         Zum Inhalt springen
       </button>
@@ -99,7 +118,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav aria-label="Hauptnavigation" className="bw-nav-top">
             {links}
           </nav>
-          <div className="ml-auto flex items-center">
+          <div className="bw-header-tools">
             <SeasonSwitcher />
             <IconButton
               icon={theme === 'dark' ? 'sun' : 'moon'}
@@ -120,6 +139,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
           </div>
         </div>
+        {isPageSlow && (
+          <div role="status" className="bw-page-slow">
+            Seite wird geladen …
+          </div>
+        )}
       </header>
 
       <div className="bw-page doc-print-hide">
@@ -139,8 +163,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
         {isUnlocked && (
           <div className="bw-strip bw-strip-mode">
-            <span>
-              Kapitän-Modus aktiv. Öffne ein Spiel und trage Aufstellung und Ergebnisse ein.
+            <span role="status">
+              {syncStatus === 'offline_queued' && pendingCount > 0
+                ? pendingCount === 1
+                  ? 'Kein Internet: 1 Eintrag wartet hier und wird später gesendet.'
+                  : `Kein Internet: ${pendingCount} Einträge warten hier und werden später gesendet.`
+                : 'Kapitän-Modus aktiv. Öffne ein Spiel und trage Aufstellung und Ergebnisse ein.'}
             </span>
             {/* On a phone, "Sperren" stands in the navigation below */}
             <Button kind="quiet" onClick={lock} className="max-[60rem]:hidden">
@@ -151,7 +179,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         <InstallAppBanner />
       </div>
 
-      <main id="inhalt" tabIndex={-1} className="bw-page bw-main">
+      <main
+        id="inhalt"
+        ref={mainRef}
+        tabIndex={-1}
+        aria-label={pageName}
+        className="bw-page bw-main"
+      >
         {children}
       </main>
 

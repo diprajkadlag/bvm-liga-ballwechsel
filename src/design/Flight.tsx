@@ -58,6 +58,8 @@ interface FlightProps {
   hideNet?: boolean;
   /** Live only: a new count sends the shuttle over the net once. */
   point?: { side: Side; count: number };
+  /** Lower box height when there is no flight (e.g. cancelled match). */
+  isCompact?: boolean;
   className?: string;
 }
 
@@ -68,12 +70,18 @@ export function Flight({
   drawKey,
   hideNet = false,
   point,
+  isCompact = false,
   className = '',
 }: FlightProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const lineRef = useRef<SVGPathElement>(null);
   const shuttleRef = useRef<SVGGElement>(null);
-  const box = COURT_BOX[size];
+  const box = useMemo(() => {
+    const baseBox = COURT_BOX[size];
+    return isCompact && flight.kind === 'none'
+      ? { ...baseBox, height: size === 'hero' ? 60 : 44 }
+      : baseBox;
+  }, [flight.kind, isCompact, size]);
   const floor = box.height - 2;
   const center = box.width / 2;
 
@@ -190,11 +198,14 @@ export function Flight({
 
   // The shuttle lies on the floor, not in it
   const lift = flight.kind === 'landed' ? 3.4 * box.shuttle : 0;
+  // An upcoming match only draws a low dotted start arc: crop empty sky on cards
+  const cropTop =
+    isCompact && size === 'card' && flight.kind === 'coming' ? 24 : 0;
 
   return (
     <svg
       ref={svgRef}
-      viewBox={`0 0 ${box.width} ${box.height}`}
+      viewBox={`0 ${cropTop} ${box.width} ${box.height - cropTop}`}
       className={`bw-flight ${className}`}
       role={label ? 'img' : undefined}
       aria-label={label}
@@ -216,47 +227,56 @@ export function Flight({
           strokeLinecap="round"
         />
       )}
-      <g transform={isMirrored ? `translate(${box.width} 0) scale(-1 1)` : undefined}>
-        {scene.dotted && (
-          <path
-            d={scene.dotted}
-            fill="none"
-            stroke={flight.kind === 'coming' ? 'var(--ink)' : color}
-            strokeWidth={box.line * 0.72}
-            strokeDasharray={`0.1 ${box.line * 2.1}`}
-            strokeLinecap="round"
-          />
-        )}
-        {solid && (
-          <path
-            ref={lineRef}
-            d={solid}
-            pathLength={1}
-            fill="none"
-            stroke={color}
-            strokeWidth={box.line}
-            strokeLinecap="round"
-          />
-        )}
-        {scene.mark && (
-          <circle
-            cx={scene.mark.x}
-            cy={scene.mark.y - (flight.kind === 'walkover' ? 5 * box.shuttle : 0)}
-            r={4.2 * box.shuttle}
-            fill="var(--air)"
-            stroke={flight.kind === 'coming' ? 'var(--ink)' : color}
-            strokeWidth={box.line * 0.8}
-          />
-        )}
-        {scene.tip && (
-          <g
-            ref={shuttleRef}
-            transform={shuttleTransform({ ...scene.tip, y: scene.tip.y - lift })}
-          >
-            <Shuttle color={color} scale={box.shuttle} isLive={isLive} />
-          </g>
-        )}
-      </g>
+      {(() => {
+        const inner = (
+          <>
+            {scene.dotted && (
+              <path
+                d={scene.dotted}
+                fill="none"
+                stroke={flight.kind === 'coming' ? 'var(--ink)' : color}
+                strokeWidth={box.line * 0.72}
+                strokeDasharray={`0.1 ${box.line * 2.1}`}
+                strokeLinecap="round"
+              />
+            )}
+            {solid && (
+              <path
+                ref={lineRef}
+                d={solid}
+                pathLength={1}
+                fill="none"
+                stroke={color}
+                strokeWidth={box.line}
+                strokeLinecap="round"
+              />
+            )}
+            {scene.mark && (
+              <circle
+                cx={scene.mark.x}
+                cy={scene.mark.y - (flight.kind === 'walkover' ? 5 * box.shuttle : 0)}
+                r={4.2 * box.shuttle}
+                fill="var(--air)"
+                stroke={flight.kind === 'coming' ? 'var(--ink)' : color}
+                strokeWidth={box.line * 0.8}
+              />
+            )}
+            {scene.tip && (
+              <g
+                ref={shuttleRef}
+                transform={shuttleTransform({ ...scene.tip, y: scene.tip.y - lift })}
+              >
+                <Shuttle color={color} scale={box.shuttle} isLive={isLive} />
+              </g>
+            )}
+          </>
+        );
+        return isMirrored ? (
+          <g transform={`translate(${box.width} 0) scale(-1 1)`}>{inner}</g>
+        ) : (
+          inner
+        );
+      })()}
     </svg>
   );
 }
