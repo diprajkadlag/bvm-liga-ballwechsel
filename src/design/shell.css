@@ -1,0 +1,311 @@
+/*
+ * The frame around every page: header, main navigation, strips, footer.
+ * The navigation stands on the tape of the net: a 2 px line in ink. The half
+ * cork on this line marks the open page. The same mark is on the tabs.
+ */
+@layer components {
+  /* Only for the keyboard: it comes into view with the first Tab */
+  .bw-skip {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 70;
+  }
+  .bw-skip:not(:focus) {
+    transform: translateY(-200%);
+  }
+
+  .bw-header-line {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.75rem;
+  }
+  .bw-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    font-size: 1.1875rem;
+    font-weight: 680;
+    font-stretch: 112%;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+    border-radius: 0.5rem;
+  }
+  .bw-brand-logo {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .bw-season {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .bw-season > select {
+    appearance: none;
+    field-sizing: content;
+    min-height: 2.75rem;
+    padding: 0 1.625rem 0 0.5rem;
+    border-radius: 0.625rem;
+    background: transparent;
+    font-weight: 550;
+    cursor: pointer;
+  }
+  .bw-season > select > option {
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .bw-season > svg {
+    position: absolute;
+    right: 0.375rem;
+    pointer-events: none;
+  }
+
+  .bw-nav-top,
+  .bw-captain-top {
+    display: none;
+  }
+  .bw-nav-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-soft);
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .bw-nav-item[aria-current="page"] {
+    color: var(--ink);
+    font-weight: 680;
+  }
+  .bw-nav-item[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    width: 0.875rem;
+    height: 0.4375rem;
+    margin-left: -0.4375rem;
+    background: var(--ink);
+  }
+  .bw-nav-item.is-off {
+    opacity: 0.6;
+    cursor: default;
+  }
+  .bw-nav-live {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding-inline: 0.25rem;
+    border-radius: 0.25rem;
+    background: var(--live);
+    color: var(--on-live);
+    font-size: 0.8125rem;
+    font-weight: 680;
+    line-height: 1;
+  }
+
+  /* Phone and tablet: at the lower edge, in reach of the thumb */
+  .bw-nav-bottom {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 0 0.25rem env(safe-area-inset-bottom, 0px);
+    background: var(--air);
+    border-top: 2px solid var(--ink);
+  }
+  .bw-nav-bottom > .bw-nav-item {
+    flex-direction: column;
+    gap: 0.125rem;
+    min-height: 3.75rem;
+    padding-top: 0.375rem;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+  .bw-nav-bottom > .bw-nav-item[aria-current="page"]::after {
+    top: 0;
+    border-radius: 0 0 0.4375rem 0.4375rem;
+  }
+  .bw-nav-bottom .bw-nav-live {
+    position: absolute;
+    top: 0.375rem;
+    left: calc(50% + 0.5rem);
+  }
+
+  @media (width >= 60rem) {
+    .bw-preview {
+      padding-top: 0.75rem;
+    }
+    .bw-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--air);
+      border-bottom: 2px solid var(--ink);
+    }
+    .bw-header-line {
+      gap: 2.5rem;
+      min-height: 4rem;
+    }
+    .bw-nav-bottom {
+      display: none;
+    }
+    .bw-nav-top {
+      display: flex;
+      align-self: stretch;
+      gap: 0.75rem;
+    }
+    .bw-nav-top > .bw-nav-item {
+      padding-inline: 0.5rem;
+      gap: 0.4375rem;
+      border-radius: 0.25rem;
+    }
+    .bw-nav-top > .bw-nav-item > svg {
+      display: none;
+    }
+    .bw-nav-top > .bw-nav-item[aria-current="page"]::after {
+      bottom: 0;
+      border-radius: 0.4375rem 0.4375rem 0 0;
+    }
+    .bw-captain-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 2.75rem;
+      margin-left: 0.5rem;
+      padding-inline: 0.875rem;
+      border-radius: 0.625rem;
+      background: var(--surface);
+      font-weight: 600;
+      cursor: pointer;
+    }
+  }
+  @media (hover: hover) {
+    .bw-nav-item:hover {
+      color: var(--ink);
+    }
+    .bw-season > select:hover {
+      background: var(--air-deep);
+    }
+    .bw-captain-top:hover {
+      background: color-mix(in srgb, var(--surface) 82%, var(--line));
+    }
+  }
+
+  /* One quiet line, and strips for things that a person must know */
+  .bw-preview {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.125rem 1rem;
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+  }
+  .bw-sync {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+  .bw-sync.is-important {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .bw-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1rem;
+    margin-top: 0.75rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: 0.625rem;
+    background: var(--air-deep);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  .bw-strip-mode {
+    background: var(--ink);
+    color: var(--air);
+  }
+
+  /* The offer to install the app lies over the page, above the navigation */
+  .bw-install {
+    position: fixed;
+    inset: auto 0.5rem calc(4.375rem + env(safe-area-inset-bottom, 0px));
+    z-index: 39;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.625rem 0.375rem 0.625rem 0.875rem;
+    border-radius: 0.625rem;
+    background: var(--ink);
+    color: var(--air);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  .bw-install > p {
+    padding-right: 0.5rem;
+  }
+  .bw-install > .bw-icon-btn {
+    background: none;
+    color: inherit;
+  }
+  :root:has(.bw-install) {
+    scroll-padding-bottom: 11rem;
+  }
+
+  /* The footer starts below the first screen, so it never jumps while a page loads */
+  .bw-main {
+    min-height: 100svh;
+    outline: none;
+  }
+
+  .bw-footer {
+    margin-top: 5rem;
+    /* Space for the navigation at the lower edge of a phone */
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+  }
+  :root:has(.bw-install) .bw-footer {
+    padding-bottom: calc(11.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  .bw-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 0 1.5rem;
+  }
+  .bw-footer-links > * {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.28em;
+    cursor: pointer;
+  }
+  .bw-footer-links > *:hover {
+    text-decoration-color: currentColor;
+  }
+  @media (width >= 60rem) {
+    .bw-footer {
+      padding-bottom: 3rem;
+    }
+    :root:has(.bw-install) .bw-footer {
+      padding-bottom: 7rem;
+    }
+    .bw-install {
+      inset: auto max(2rem, calc((100vw - 72rem) / 2 + 2rem)) 1.5rem auto;
+      max-width: 29rem;
+    }
+  }
+}

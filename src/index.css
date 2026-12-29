@@ -1,0 +1,213 @@
+@import "tailwindcss";
+@import "./design/parts.css";
+@import "./design/shell.css";
+@import "./design/season.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* One family for everything. Weight 250-700, width 75%-118%, Latin letters. */
+@font-face {
+  font-family: "Archivo BVM";
+  src: url("./design/fonts/archivo-bvm.woff2") format("woff2");
+  font-weight: 250 700;
+  font-stretch: 75% 118%;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Same width and height as Archivo, so the text does not jump when the font arrives */
+@font-face {
+  font-family: "Archivo Ersatz";
+  src: local("Arial"), local("Roboto"), local("Helvetica Neue");
+  size-adjust: 99%;
+  ascent-override: 88.7%;
+  descent-override: 21.2%;
+  line-gap-override: 0%;
+}
+
+/* ------------------------------------------------------------------ */
+/* Tokens of the design "Ballwechsel" (rules: DESIGN.md)               */
+/* ------------------------------------------------------------------ */
+:root {
+  color-scheme: light;
+  --air: #e6edf4; /* the page: cool air */
+  --air-deep: #d6e1ec; /* pressed, track, quiet area */
+  --surface: #ffffff; /* only where a person can act */
+  --ink: #0c1a36; /* text, net, main button */
+  --ink-soft: #465876; /* second text */
+  --line: #a3b5c8; /* floor lines, no text */
+  --edge: #6b809c; /* border of a field */
+  --bvm: #930404; /* flights that BVM won */
+  --opponent: #1d6496; /* flights that the opponent won */
+  --live: #ffd23f; /* yellow nylon shuttle: only for "live" */
+  --on-live: #0c1a36;
+  --disc: #ffffff; /* plate behind a club logo */
+  --scrim: rgb(12 26 54 / 0.5);
+}
+
+.dark {
+  color-scheme: dark;
+  --air: #0f1a33;
+  --air-deep: #1a2848;
+  --surface: #22335a;
+  --ink: #eaf1fa;
+  --ink-soft: #aabad3;
+  --line: #465a85;
+  --edge: #7d93ba;
+  --bvm: #ff8b80;
+  --opponent: #7dbbe8;
+  --live: #ffd23f;
+  --on-live: #0c1a36;
+  --disc: #f6f9fc;
+  --scrim: rgb(4 9 22 / 0.66);
+}
+
+@theme inline {
+  --color-air: var(--air);
+  --color-air-deep: var(--air-deep);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-bvm: var(--bvm);
+  --color-opponent: var(--opponent);
+  --color-live: var(--live);
+  --color-on-live: var(--on-live);
+}
+
+@theme {
+  --font-sans: "Archivo BVM", "Archivo Ersatz", system-ui, sans-serif;
+
+  /* Old parts of the first design. Delete a token when nothing uses it any more. */
+  --color-slate-50: #eef3f8;
+  --color-slate-100: #e1e9f1;
+  --color-slate-200: #cdd9e5;
+  --color-slate-300: #a9bacb;
+  --color-slate-400: #6f84a1;
+  --color-slate-500: #51658a;
+  --color-slate-600: #465876;
+  --color-slate-700: #33445f;
+  --color-slate-800: #1f2e4b;
+  --color-slate-900: #14213d;
+  --color-slate-950: #0c1a36;
+  --color-bvm-crimson: #930404;
+  --color-bvm-crimson-hover: #780303;
+  --color-bvm-crimson-dark: #b91c1c;
+  --color-bvm-crimson-accent: #ff8b80;
+  --color-bvm-ink: #0c1a36;
+  --color-bvm-red: #930404;
+  --color-bvm-red-dark: #ff8b80;
+  --color-surface-light: #e6edf4;
+  --color-surface-dark: #0f1a33;
+  --color-card-dark: #1a2848;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    -webkit-tap-highlight-color: transparent;
+    /* The fixed navigation must not cover an element that comes into view */
+    scroll-padding: 1rem 0 calc(5rem + env(safe-area-inset-bottom, 0px));
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  @media (width >= 60rem) {
+    html {
+      scroll-padding: 5rem 0 1rem;
+    }
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--air);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--opponent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Helpers of the old pages (Spielplan, Match, Feedback, Recht).        */
+/* Remove a helper together with the last part that uses it.            */
+/* ------------------------------------------------------------------ */
+.touch-manipulation {
+  touch-action: manipulation;
+}
+
+.bottom-nav-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+@keyframes bvm-live-pulse {
+  50% {
+    opacity: 0.4;
+    transform: scale(0.86);
+  }
+}
+.animate-bvm-pulse {
+  animation: bvm-live-pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.press-scale:active {
+  transform: scale(0.97);
+}
+
+.upcoming-card-surface {
+  background-color: var(--air-deep);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bvm-pulse {
+    animation: none;
+  }
+  .press-scale:active {
+    transform: none;
+  }
+}
+
+@media print {
+  .doc-print-hide {
+    display: none !important;
+  }
+
+  html,
+  body,
+  html.dark,
+  html.dark body {
+    background: #ffffff !important;
+    color: #0c1a36 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  main {
+    min-height: 0 !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+}

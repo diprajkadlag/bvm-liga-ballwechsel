@@ -1,0 +1,619 @@
+/*
+ * Parts for teams, seasons and live matches (src/components/season).
+ * Rules: DESIGN.md. Colours come only from the tokens in src/index.css.
+ */
+@layer components {
+  /* ---------------------------------------------------------------- */
+  /* Links in text, numbers                                            */
+  /* ---------------------------------------------------------------- */
+  .bw-link {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.28em;
+  }
+  .bw-link:hover {
+    text-decoration-color: currentColor;
+  }
+  .bw-input-pin {
+    min-height: 3.75rem;
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: 0.35em;
+    text-align: center;
+    text-indent: 0.35em;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* All teams next to each other                                      */
+  /* ---------------------------------------------------------------- */
+  .bw-picker {
+    gap: 0.75rem;
+    padding-block: 0.5rem;
+  }
+  .bw-pick {
+    --mark: 3.25rem;
+    position: relative;
+    border-radius: 50%;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .bw-pick[aria-pressed="true"] {
+    box-shadow:
+      0 0 0 2px var(--air),
+      0 0 0 4.5px var(--ink);
+  }
+  .bw-pick-all {
+    width: 3.25rem;
+    height: 3.25rem;
+    background: var(--surface);
+    font-weight: 600;
+  }
+  .bw-pick-star {
+    position: absolute;
+    right: -0.25rem;
+    bottom: -0.25rem;
+    display: grid;
+    place-items: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--air);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Match days on the net cord                                        */
+  /* ---------------------------------------------------------------- */
+  .bw-dayline > .bw-icon-btn {
+    display: none;
+  }
+  @media (width >= 60rem) and (hover: hover) {
+    .bw-dayline {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .bw-dayline > .bw-icon-btn {
+      display: inline-grid;
+    }
+    .bw-dayline > .bw-days {
+      margin-inline: 0;
+    }
+  }
+  /* The room between two days belongs to the button: 44 px for a thumb */
+  .bw-days {
+    gap: 1rem;
+  }
+  .bw-day {
+    display: grid;
+    align-content: end;
+    min-width: 2.75rem;
+    padding-inline: 0.25rem;
+    line-height: 1.25;
+    text-align: left;
+  }
+  .bw-day-name {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 450;
+  }
+  .bw-day-live {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 0.125rem;
+    background: var(--live);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* List of teams: name, season in one line, place                    */
+  /* ---------------------------------------------------------------- */
+  .bw-teamlist-head,
+  .bw-teamrow {
+    display: grid;
+    /* 14 matches in one line. All seasons start on the same edge. */
+    grid-template-columns: 2.75rem minmax(0, 1fr) 7.875rem 1.75rem;
+    align-items: center;
+    column-gap: 0.75rem;
+  }
+  .bw-teamlist-head {
+    align-items: baseline;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+  .bw-teamlist-head > .bw-title {
+    grid-column: 1 / 3;
+    color: var(--ink);
+  }
+  .bw-teamlist-head > :last-child {
+    text-align: right;
+  }
+  .bw-teamrow {
+    width: 100%;
+    min-height: 4.25rem;
+    padding-block: 0.375rem;
+    border-radius: 0.625rem;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .bw-teamrow-mark {
+    --mark: 2.75rem;
+  }
+  .bw-teamrow-place {
+    font-size: 1.625rem;
+    font-weight: 330;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    text-align: right;
+  }
+  .bw-teamrow-place.is-first {
+    font-weight: 700;
+  }
+  @media (hover: hover) {
+    .bw-teamrow:hover {
+      background: linear-gradient(var(--air-deep), var(--air-deep));
+      box-shadow: 0 0 0 0.5rem var(--air-deep);
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Head of one team                                                  */
+  /* ---------------------------------------------------------------- */
+  .bw-teamhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-block: 1rem 0.5rem;
+    line-height: 1.35;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Next match: the date is the headline                              */
+  /* ---------------------------------------------------------------- */
+  .bw-next {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1rem;
+  }
+  .bw-next-title {
+    grid-column: 1 / -1;
+    margin-bottom: 0.375rem;
+    font-weight: 600;
+  }
+  .bw-next-mark {
+    --mark: 5.25rem;
+  }
+  .bw-next-place {
+    grid-column: 1 / -1;
+    margin-top: 1rem;
+  }
+  .bw-next-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    grid-column: 1 / -1;
+    margin-top: 1rem;
+  }
+  @media (width >= 48rem) {
+    .bw-next {
+      grid-template-columns: auto auto minmax(0, 1fr);
+      column-gap: 1.5rem;
+    }
+    .bw-next > .bw-display {
+      grid-row: 2 / 4;
+      margin-right: 2.5rem;
+      font-size: 4rem;
+    }
+    .bw-next-mark {
+      --mark: 6.5rem;
+      grid-row: 2 / 4;
+    }
+    .bw-next-place,
+    .bw-next-actions {
+      grid-column: 3;
+      margin-top: 0;
+    }
+    .bw-next-actions {
+      margin-top: 0.875rem;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Season: the match under the thumb                                 */
+  /* ---------------------------------------------------------------- */
+  .bw-stage {
+    display: grid;
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+    align-content: start;
+    column-gap: 1rem;
+    min-height: 9.5rem;
+    margin-top: 1rem;
+  }
+  .bw-stage-score {
+    font-size: 3rem;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  .bw-stage-number > span:not(.bw-score) {
+    font-size: 2.25rem;
+    line-height: 1.2;
+  }
+  .bw-stage-link {
+    grid-column: 2;
+    justify-self: start;
+  }
+  @media (width >= 48rem) {
+    /* The text hangs on the window and moves with it */
+    .bw-season-rally {
+      container-type: inline-size;
+    }
+    .bw-stage {
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      width: 32rem;
+      margin-top: 1.25rem;
+      transform: translateX(clamp(0px, var(--window, 0px), 100cqw - 32rem));
+    }
+    .bw-stage-score {
+      font-size: 3.75rem;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Live match: running courts like on the score board of the hall    */
+  /* ---------------------------------------------------------------- */
+  .bw-livematches {
+    display: grid;
+    gap: 4rem;
+  }
+  .bw-livematch {
+    max-width: 38rem;
+  }
+  .bw-daylines {
+    display: grid;
+    gap: 3.25rem 4rem;
+    align-items: start;
+  }
+  @media (width >= 60rem) {
+    .bw-livematches {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    /* The first list stands left, all short lists stand right */
+    .bw-daylines {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .bw-daylines > :first-child {
+      grid-row: 1 / span 4;
+    }
+  }
+  .bw-courts {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+  .bw-courtline {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.625rem;
+    background: var(--air-deep);
+  }
+  .bw-courtline-head {
+    display: grid;
+    line-height: 1.25;
+  }
+  .bw-courtline-head > span {
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+  .bw-courtline-names,
+  .bw-courtline-sets > span {
+    display: grid;
+    grid-auto-rows: minmax(1.625rem, auto);
+    align-items: center;
+    line-height: 1.2;
+  }
+  .bw-courtline-names > span {
+    font-stretch: 90%;
+  }
+  .bw-courtline-sets {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .bw-courtline-sets > span {
+    min-width: 1.25rem;
+    font-size: 1.0625rem;
+    font-weight: 350;
+    text-align: right;
+    color: var(--ink-soft);
+  }
+  .bw-courtline-sets > .is-now {
+    font-size: 1.375rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .bw-courtline-sets .is-more {
+    font-weight: 700;
+  }
+
+  .bw-disciplines {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem 0.875rem;
+    margin-top: 1.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    color: var(--ink-soft);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Tables. One net runs through the column with the landing points.  */
+  /* ---------------------------------------------------------------- */
+  .bw-table {
+    width: 100%;
+    border-spacing: 0;
+    border-collapse: separate;
+  }
+  .bw-table thead th {
+    padding: 0 0 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 450;
+    line-height: 1.2;
+    color: var(--ink-soft);
+    text-align: right;
+    white-space: nowrap;
+    vertical-align: baseline;
+  }
+  /* A number column and its head end on the same edge, inside of the white row */
+  .bw-table thead th:not(.bw-net-col),
+  .bw-table tbody td:not(.bw-net-col) {
+    padding-right: 0.5rem;
+  }
+  .bw-table thead th:nth-child(-n + 2):not(.bw-net-col, :last-child) {
+    text-align: left;
+  }
+  /* The name gets all the space that is left */
+  .bw-table tbody th {
+    width: 100%;
+    font-weight: 430;
+    text-align: left;
+  }
+  .bw-table tbody td,
+  .bw-table tbody th {
+    height: 3.125rem;
+    padding: 0.25rem 0;
+    line-height: 1.2;
+  }
+  .bw-table tbody td {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .bw-table td.bw-table-rank {
+    min-width: 1.75rem;
+    padding-left: 0.5rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-align: left;
+  }
+  .bw-table-mark {
+    --mark: 1.875rem;
+  }
+  .bw-table-open {
+    min-height: 2.75rem;
+    text-align: left;
+    line-height: 1.2;
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+  .bw-table td.bw-table-more {
+    height: auto;
+    padding: 0.25rem 0.5rem 0.875rem 2rem;
+    text-align: left;
+    white-space: normal;
+  }
+  .bw-table .is-own > * {
+    background-color: var(--surface);
+  }
+  .bw-table .is-own > th {
+    font-weight: 700;
+  }
+  .bw-table .is-own > :first-child {
+    border-radius: 0.625rem 0 0 0.625rem;
+  }
+  .bw-table .is-own > :last-child {
+    border-radius: 0 0.625rem 0.625rem 0;
+  }
+
+  .bw-net-col {
+    min-width: 5rem;
+  }
+  .bw-net-head {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-inline: 0.75rem;
+    text-align: center;
+  }
+  .bw-table tbody .bw-net-col {
+    padding: 0;
+    background-image: linear-gradient(var(--ink), var(--ink));
+    background-position: center;
+    background-size: 2px 100%;
+    background-repeat: no-repeat;
+  }
+  .bw-landing {
+    position: relative;
+    display: block;
+    height: 0.75rem;
+    margin-inline: 0.75rem;
+    color: var(--edge);
+  }
+  .bw-landing.is-won {
+    color: var(--bvm);
+  }
+  .bw-landing.is-lost {
+    color: var(--opponent);
+  }
+  .bw-landing::before {
+    content: "";
+    position: absolute;
+    top: calc(50% - 1px);
+    left: var(--from);
+    width: var(--way);
+    height: 2px;
+    background: currentColor;
+  }
+  .bw-landing::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: var(--x);
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-left: -0.375rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* The line between two zones. The word stands on its own side. */
+  .bw-table .bw-zone > td {
+    height: 1.75rem;
+    padding: 0.25rem 0.5rem 0 0;
+    border-top: 2px solid var(--ink);
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+    vertical-align: top;
+  }
+  .bw-table .bw-zone.is-above > td {
+    padding: 0 0.5rem 0.25rem 0;
+    border-top: 0;
+    border-bottom: 2px solid var(--ink);
+    vertical-align: bottom;
+  }
+  @media (width >= 48rem) {
+    .bw-net-col {
+      min-width: 9rem;
+    }
+    .bw-landing {
+      margin-inline: 1rem;
+    }
+    .bw-table-mark {
+      --mark: 2.125rem;
+    }
+    .bw-table td.bw-table-rank {
+      min-width: 2.75rem;
+      padding-left: 0.75rem;
+    }
+    .bw-table td:not(.bw-net-col, .bw-table-rank),
+    .bw-table .bw-net-col ~ th {
+      padding-left: 1.5rem;
+    }
+    .bw-table thead th:last-child,
+    .bw-table tbody td:last-child {
+      padding-right: 0.75rem;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Players in the order of the ranking list                          */
+  /* ---------------------------------------------------------------- */
+  .bw-roster {
+    margin-top: 0.75rem;
+  }
+  .bw-roster > li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.5rem;
+    min-height: 3.5rem;
+    line-height: 1.25;
+  }
+  .bw-roster > .is-inactive {
+    color: var(--ink-soft);
+  }
+  .bw-roster-rank {
+    font-size: 1.125rem;
+    font-weight: 330;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Lineup planner                                                    */
+  /* ---------------------------------------------------------------- */
+  .bw-lineup {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+  }
+  .bw-lineup-row {
+    display: grid;
+    grid-template-columns: 4.75rem minmax(0, 1fr);
+    align-items: start;
+  }
+  .bw-lineup-code {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    white-space: nowrap;
+    min-height: 3rem;
+    font-size: 1.0625rem;
+    font-weight: 660;
+  }
+  .bw-lineup select:has(option[value=""]:checked) {
+    color: var(--ink-soft);
+  }
+  .bw-pairs {
+    max-width: 34rem;
+    margin-top: 1rem;
+  }
+  .bw-pair:last-child {
+    text-align: right;
+  }
+  @media (width < 48rem) {
+    .bw-pair > .bw-small {
+      font-stretch: 84%;
+    }
+  }
+  .bw-pairs-sums {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 6.5rem;
+    font-size: 2rem;
+    font-weight: 330;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .bw-pairs-sums > .is-first {
+    font-weight: 700;
+  }
+  .bw-pairs-sign {
+    font-size: 1.25rem;
+    font-weight: 400;
+  }
+  .bw-pairs[data-status="swapped_error"] > p,
+  .bw-pairs[data-status="swapped_error"] .bw-pairs-sign {
+    color: var(--bvm);
+  }
+  @media (width >= 48rem) {
+    .bw-lineup {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 4rem;
+    }
+    .bw-lineup-row:not(.is-single) > .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}

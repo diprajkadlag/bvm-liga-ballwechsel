@@ -1,0 +1,787 @@
+/*
+ * Page of one match (/match/:tieId) in the design "Ballwechsel".
+ * Colours come only from the tokens in src/index.css.
+ */
+@layer components {
+  .bw-match-loading {
+    min-height: 100dvh;
+  }
+
+  .bw-match-page .bw-section-head {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  .bw-match-page .bw-table-open {
+    min-width: 0;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 9;
+  }
+
+  .bw-match-page .bw-courtline-names {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .bw-match-page .bw-row-name {
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 9;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Top bar: back to schedule + share / lock                          */
+  /* ---------------------------------------------------------------- */
+  .bw-match-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-top: 0.5rem;
+  }
+  .bw-match-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2.75rem;
+    padding-inline: 0.25rem 0.5rem;
+    margin-left: -0.25rem;
+    border-radius: 0.5rem;
+    color: var(--ink);
+    font-weight: 600;
+    touch-action: manipulation;
+  }
+  @media (hover: hover) {
+    .bw-match-back:hover {
+      background: var(--air-deep);
+    }
+  }
+  .bw-match-bar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Hero: court, teams, score or date, verdict, totals                */
+  /* ---------------------------------------------------------------- */
+  .bw-match-context {
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--ink-soft);
+  }
+
+  .bw-match-hero {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 1rem;
+  }
+  .bw-match-stage {
+    min-width: 0;
+    width: 100%;
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+  .bw-match-info {
+    min-width: 0;
+  }
+
+  /* Hovering a discipline dims the other flights on the hero court */
+  .bw-result [data-flight] {
+    transition: opacity 140ms ease-out;
+  }
+  .bw-result [data-flight].is-behind {
+    opacity: 0.2;
+  }
+
+  .bw-match-teams {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.75rem;
+    margin-top: 0.625rem;
+    font-size: 1.125rem;
+    line-height: 1.2;
+    font-stretch: 104%;
+  }
+  .bw-match-team {
+    min-width: 0;
+    font-weight: 550;
+    color: var(--ink);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 9;
+  }
+  .bw-match-team.is-guest {
+    text-align: right;
+  }
+  .bw-match-team.is-winner {
+    font-weight: 700;
+  }
+  .bw-match-team.is-loser {
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
+  .bw-match-hero[data-state="cancelled"] .bw-match-team {
+    font-weight: 430;
+    color: var(--ink-soft);
+  }
+
+  .bw-match-score-wrap {
+    margin-top: 0.5rem;
+    text-align: center;
+  }
+  .bw-match-status-word {
+    margin-top: 0.25rem;
+  }
+
+  .bw-match-verdict {
+    text-align: center;
+  }
+  .bw-match-verdict-title {
+    font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2.125rem);
+    line-height: 1.12;
+    font-weight: 680;
+    font-stretch: 108%;
+    letter-spacing: -0.015em;
+  }
+  .bw-match-totals {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 1.75rem;
+    margin-top: 1rem;
+  }
+  .bw-match-totals > div {
+    min-width: 0;
+  }
+  .bw-match-totals dt {
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+  .bw-match-totals dd {
+    margin-top: 0.125rem;
+  }
+  .bw-match-hero-action {
+    margin-top: 1.25rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Planned match: date is the headline, with clean line spacing */
+  .bw-match-date {
+    display: grid;
+    row-gap: 0.08em;
+    line-height: 1.08;
+  }
+  .bw-match-hero.is-planned .bw-match-when-lead {
+    font-weight: 600;
+    margin-bottom: 0.375rem;
+  }
+  .bw-match-hero.is-planned .bw-match-place-block {
+    margin-top: 1.25rem;
+  }
+
+  @media (width >= 48rem) {
+    .bw-match-hero {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 1.5rem 2.5rem;
+      margin-top: 1.25rem;
+    }
+    .bw-match-hero.is-planned {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.1fr);
+    }
+    .bw-match-hero.is-planned .bw-match-info {
+      order: -1;
+    }
+    .bw-match-stage {
+      max-width: none;
+      margin-inline: 0;
+    }
+    .bw-match-verdict {
+      text-align: left;
+    }
+    .bw-match-totals {
+      justify-content: flex-start;
+      gap: 1rem 2rem;
+    }
+    .bw-match-hero-action {
+      justify-content: flex-start;
+    }
+  }
+
+  @media (width >= 60rem) {
+    .bw-match-hero {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 1.5rem 3.5rem;
+      margin-top: 1.5rem;
+    }
+    .bw-match-hero.is-planned {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+    }
+    .bw-match-teams {
+      font-size: 1.25rem;
+    }
+    .bw-match-totals {
+      gap: 1rem 2.25rem;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Running courts (live match): clickable variant of bw-courtline    */
+  /* ---------------------------------------------------------------- */
+  .bw-courtline-btn {
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 120ms ease-out;
+  }
+  @media (hover: hover) {
+    .bw-courtline-btn:hover {
+      background: var(--surface);
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 8 (or 6) disciplines: every set is a flight over one aligned net  */
+  /* ---------------------------------------------------------------- */
+  .bw-disc-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+  .bw-disc-cols-home {
+    min-width: 0;
+    text-align: left;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 9;
+  }
+  .bw-disc-cols-guest {
+    min-width: 0;
+    text-align: right;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 9;
+  }
+  .bw-disc-cols-sets {
+    display: none;
+  }
+
+  .bw-disc-list {
+    display: grid;
+    gap: 1.875rem;
+  }
+  .bw-disc-item {
+    --bw-court-bg: var(--air);
+    border-radius: 0.75rem;
+  }
+  .bw-disc-item.is-live {
+    --bw-court-bg: var(--air-deep);
+    padding: 0.75rem 0.875rem;
+    margin-inline: -0.875rem;
+    background: var(--air-deep);
+  }
+  .bw-disc-btn {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.625rem;
+    margin-inline: -0.625rem;
+    border-radius: 0.75rem;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 120ms ease-out;
+  }
+  .bw-disc-item.is-live .bw-disc-btn {
+    padding: 0;
+    margin-inline: 0;
+  }
+  @media (hover: hover) {
+    .bw-disc-btn:hover {
+      --bw-court-bg: var(--surface);
+      background: var(--surface);
+    }
+  }
+
+  .bw-disc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "top top"
+      "court court"
+      "home guest"
+      "note note";
+    row-gap: 0.375rem;
+    column-gap: 0.75rem;
+    align-items: baseline;
+  }
+  .bw-disc-top {
+    grid-area: top;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    min-width: 0;
+  }
+  .bw-disc-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    min-width: 0;
+  }
+  .bw-disc-code {
+    font-size: 1.0625rem;
+    font-weight: 680;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .bw-disc-state {
+    font-size: 0.875rem;
+    font-weight: 550;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .bw-disc-sets {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: baseline;
+    gap: 0.25rem 0.625rem;
+    margin-left: auto;
+    min-width: 0;
+  }
+  .bw-disc-set-awarded {
+    color: var(--ink-soft);
+  }
+  .bw-disc-edit-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.375rem;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    box-shadow: inset 0 0 0 1.5px var(--line);
+  }
+  .bw-disc-court {
+    grid-area: court;
+    min-width: 0;
+    padding-top: 0.125rem;
+  }
+  .bw-disc-side {
+    min-width: 0;
+    display: grid;
+    gap: 0.125rem;
+    font-size: 0.9375rem;
+    line-height: 1.28;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    hyphenate-limit-chars: 9;
+  }
+  .bw-disc-side > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .bw-disc-home {
+    grid-area: home;
+    text-align: left;
+  }
+  .bw-disc-guest {
+    grid-area: guest;
+    text-align: right;
+  }
+  .bw-disc-side.is-winner {
+    font-weight: 680;
+    color: var(--ink);
+  }
+  .bw-disc-side.is-loser {
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
+  .bw-disc-side.is-open {
+    font-weight: 450;
+    color: var(--ink);
+  }
+  .bw-disc-side.is-missing {
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
+  .bw-disc-guest-tag {
+    font-size: 0.8125rem;
+    font-weight: 450;
+    color: var(--ink-soft);
+  }
+  .bw-disc-note {
+    grid-area: note;
+    min-width: 0;
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+  }
+
+  /* Tablet & Desktop: all 8 (or 6) courts stack along one continuous vertical net axis */
+  @media (width >= 48rem) {
+    .bw-disc-cols {
+      grid-template-columns: 5rem minmax(0, 1fr) 12.75rem minmax(0, 1fr) 9.5rem;
+      column-gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+    .bw-disc-cols-home {
+      grid-column: 2;
+      text-align: right;
+    }
+    .bw-disc-cols-guest {
+      grid-column: 4;
+      text-align: left;
+    }
+    .bw-disc-cols-sets {
+      display: block;
+      grid-column: 5;
+      text-align: right;
+    }
+    .bw-disc-list {
+      gap: 0.625rem;
+    }
+    .bw-disc-item.is-live {
+      padding: 0.75rem 1rem;
+      margin-inline: -1rem;
+    }
+    .bw-disc-btn {
+      padding: 0.5rem 0.75rem;
+      margin-inline: -0.75rem;
+    }
+    .bw-disc-top {
+      display: contents;
+    }
+    .bw-disc-grid {
+      grid-template-columns: 5rem minmax(0, 1fr) 12.75rem minmax(0, 1fr) 9.5rem;
+      grid-template-areas:
+        "head home court guest sets"
+        ". note note note .";
+      align-items: center;
+      column-gap: 0.75rem;
+      row-gap: 0.25rem;
+      padding-block: 0.25rem;
+    }
+    .bw-disc-head {
+      grid-area: head;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.125rem;
+    }
+    .bw-disc-sets {
+      grid-area: sets;
+      margin-left: 0;
+      justify-content: flex-end;
+      gap: 0.25rem 0.5rem;
+    }
+    .bw-disc-home {
+      text-align: right;
+    }
+    .bw-disc-guest {
+      text-align: left;
+    }
+    .bw-disc-court {
+      padding-top: 0;
+    }
+    .bw-disc-note {
+      text-align: center;
+    }
+  }
+
+  @media (width >= 60rem) {
+    .bw-disc-cols {
+      grid-template-columns: 6.25rem minmax(0, 1fr) 19rem minmax(0, 1fr) 11.5rem;
+      column-gap: 1.125rem;
+    }
+    .bw-disc-list {
+      gap: 0.75rem;
+    }
+    .bw-disc-grid {
+      grid-template-columns: 6.25rem minmax(0, 1fr) 19rem minmax(0, 1fr) 11.5rem;
+      column-gap: 1.125rem;
+    }
+    .bw-disc-sets {
+      gap: 0.375rem 0.75rem;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Venue / hall details                                              */
+  /* ---------------------------------------------------------------- */
+  .bw-venue-name {
+    font-size: 1.125rem;
+    font-weight: 640;
+    line-height: 1.25;
+  }
+  .bw-venue-address {
+    margin-top: 0.25rem;
+    font-style: normal;
+    color: var(--ink-soft);
+  }
+  .bw-venue-meta {
+    margin-top: 0.25rem;
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+  }
+  .bw-venue-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-top: 1rem;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Opponent highlight in the group table                             */
+  /* ---------------------------------------------------------------- */
+  .bw-table .is-opponent > * {
+    background-color: var(--air-deep);
+  }
+  .bw-table .is-opponent > th {
+    font-weight: 660;
+  }
+  .bw-table .is-opponent > :first-child {
+    border-radius: 0.625rem 0 0 0.625rem;
+  }
+  .bw-table .is-opponent > :last-child {
+    border-radius: 0 0.625rem 0.625rem 0;
+  }
+  .bw-table-source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.5rem;
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Comments from turnier.de: open editorial list, never truncated    */
+  /* ---------------------------------------------------------------- */
+  .bw-comments {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 44rem;
+  }
+  .bw-comment {
+    min-width: 0;
+    padding-left: 0.875rem;
+    border-left: 2px solid var(--line);
+  }
+  .bw-comment-text {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .bw-comment-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 0.75rem;
+    margin-top: 0.375rem;
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+  .bw-comment-author {
+    font-weight: 620;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Lower editorial grid on desktop                                   */
+  /* ---------------------------------------------------------------- */
+  .bw-match-lower {
+    display: grid;
+    align-items: start;
+    gap: 3.25rem 4rem;
+  }
+  .bw-match-lower-extra {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (width >= 60rem) {
+    .bw-match-lower {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .bw-match-lower.has-comments {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      grid-template-areas:
+        "comments table"
+        "extra    table";
+    }
+    .bw-match-lower.has-comments.has-long-comments {
+      grid-template-areas:
+        "comments table"
+        "comments extra";
+    }
+    .bw-match-lower.has-comments > .bw-match-lower-comments {
+      grid-area: comments;
+    }
+    .bw-match-lower.has-comments > .bw-match-lower-table {
+      grid-area: table;
+    }
+    .bw-match-lower.has-comments > .bw-match-lower-extra {
+      grid-area: extra;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Guest lineup panel (?guestLineup=...)                             */
+  /* ---------------------------------------------------------------- */
+  .bw-guest-panel {
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    border-radius: 0.875rem;
+    background: var(--air-deep);
+    overflow-wrap: break-word;
+  }
+  .bw-guest-title {
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 9;
+  }
+  .bw-guest-grid {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+  }
+  .bw-guest-row {
+    min-width: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .bw-guest-slots {
+    display: grid;
+    gap: 0.5rem;
+  }
+  @media (width >= 40rem) {
+    .bw-guest-slots.is-doubles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .bw-guest-reuse {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+  .bw-guest-reuse .bw-chip {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Captain notices & footer entry                                    */
+  /* ---------------------------------------------------------------- */
+  .bw-match-notices {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .bw-match-notice-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .bw-match-notice-body > :first-child {
+    flex: 1 1 15rem;
+    min-width: 0;
+  }
+  .bw-match-captain-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+  }
+
+  /* Narrow phones (< 360 px): tighten stretch so nothing overlaps */
+  @media (width < 22.5rem) {
+    .bw-match-teams {
+      font-size: 1rem;
+      gap: 0.5rem;
+    }
+    .bw-match-team,
+    .bw-disc-side {
+      font-stretch: 82%;
+    }
+    .bw-disc-grid {
+      column-gap: 0.5rem;
+    }
+    .bw-disc-sets {
+      gap: 0.25rem 0.5rem;
+    }
+    .bw-match-totals {
+      gap: 0.5rem 1.25rem;
+    }
+    .bw-match-page .bw-table .bw-net-col {
+      min-width: 3.75rem;
+    }
+    .bw-match-page .bw-table .bw-landing {
+      margin-inline: 0.375rem;
+    }
+    .bw-match-page .bw-table-mark {
+      --mark: 1.5rem;
+    }
+  }
+
+  /* Outer screens & enlarged displays (280–319 px): no sideways scroll */
+  @media (width < 20rem) {
+    .bw-match-page .bw-table .bw-table-mark {
+      display: none;
+    }
+    .bw-match-page .bw-table .bw-net-col {
+      min-width: 3rem;
+    }
+    .bw-match-page .bw-table td.bw-table-rank {
+      min-width: 1.375rem;
+      padding-left: 0.25rem;
+    }
+    .bw-match-page .bw-courtline {
+      grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+      gap: 0.375rem;
+      padding: 0.5rem;
+    }
+    .bw-match-page .bw-courtline-sets {
+      gap: 0.375rem;
+    }
+    .bw-match-page .bw-rows {
+      --row-first: 2.25rem;
+      --row-court: 3rem;
+      --row-score: 3rem;
+    }
+    .bw-guest-panel {
+      padding: 0.875rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bw-result [data-flight],
+    .bw-disc-btn,
+    .bw-courtline-btn {
+      transition: none;
+    }
+  }
+}
