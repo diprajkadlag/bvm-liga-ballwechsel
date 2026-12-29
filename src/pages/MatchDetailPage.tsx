@@ -197,6 +197,7 @@ function MatchPage({ tieId }: { tieId: string }) {
 
   const commentsSection = ownComments.length > 0 && (
     <section
+      key="comments"
       className={hasLowerComments ? undefined : 'bw-section'}
       aria-labelledby="match-comments-heading"
     >
@@ -221,7 +222,7 @@ function MatchPage({ tieId }: { tieId: string }) {
   );
 
   const standingsSection = standings && standings.rows.length > 0 && (
-    <section aria-labelledby="match-table-heading">
+    <section key="table" aria-labelledby="match-table-heading">
       <SectionHead
         id="match-table-heading"
         title={isArchivedSeason ? 'Abschlusstabelle' : 'Tabelle'}
@@ -244,7 +245,7 @@ function MatchPage({ tieId }: { tieId: string }) {
   );
 
   const otherLegsSection = otherLegs.length > 0 && (
-    <section aria-labelledby="match-other-leg-heading">
+    <section key="other-leg" aria-labelledby="match-other-leg-heading">
       <SectionHead id="match-other-leg-heading" title={otherLegTitle} />
       <MatchRows hasNet={otherLegs.some((other) => other.status !== 'cancelled')}>
         {otherLegs.map((other) => (
@@ -260,14 +261,14 @@ function MatchPage({ tieId }: { tieId: string }) {
   );
 
   const venueSection = !isBefore && (
-    <section aria-labelledby="match-venue-heading">
+    <section key="venue" aria-labelledby="match-venue-heading">
       <SectionHead id="match-venue-heading" title="Halle" />
       <MatchVenue hall={hall} onSaveCalendar={match.saveCalendar} />
     </section>
   );
 
   const officialSection = ownComments.length === 0 && officialUrl && (
-    <section aria-labelledby="match-official-heading">
+    <section key="official" aria-labelledby="match-official-heading">
       <SectionHead id="match-official-heading" title="Verband" />
       <ButtonAnchor kind="quiet" icon="external" href={officialUrl}>
         Begegnung auf dbv.turnier.de öffnen

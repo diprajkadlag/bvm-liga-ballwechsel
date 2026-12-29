@@ -241,7 +241,11 @@ export const TieMatchCard = memo(function TieMatchCard({
           type="button"
           className="bw-sp-card-act"
           aria-expanded={expanded}
-          onClick={() => setExpanded((prev) => !prev)}
+          onClick={() => {
+            const next = !expanded;
+            setExpanded(next);
+            setCommentsOpen(next);
+          }}
         >
           {expanded ? 'Weniger' : 'Details'}
         </button>

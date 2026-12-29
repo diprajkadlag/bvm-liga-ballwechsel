@@ -207,8 +207,6 @@ export function MatchCards({
     listKey,
     window.innerWidth >= 768 ? 150 : 210,
     {
-      initial: 18,
-      step: 18,
       minCount: targetUpcomingIdx >= 0 ? targetUpcomingIdx + 6 : 0,
     },
   );
@@ -344,8 +342,6 @@ export function MatchRows({
     listKey,
     window.innerWidth >= 768 ? 82 : 96,
     {
-      initial: 30,
-      step: 24,
       minCount: targetUpcomingIdx >= 0 ? targetUpcomingIdx + 10 : 0,
     },
   );

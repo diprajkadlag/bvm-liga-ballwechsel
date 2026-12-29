@@ -420,6 +420,13 @@
   .bw-table-mark {
     --mark: 1.875rem;
   }
+  /* Somebody played for more than two teams: the other marks stand below */
+  .bw-table-marks {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    max-width: 3.75rem;
+  }
   .bw-table-open {
     min-height: 2.75rem;
     text-align: left;
@@ -524,6 +531,9 @@
     .bw-table-mark {
       --mark: 2.125rem;
     }
+    .bw-table-marks {
+      max-width: 4.25rem;
+    }
     .bw-table td.bw-table-rank {
       min-width: 2.75rem;
       padding-left: 0.75rem;
@@ -553,7 +563,7 @@
     line-height: 1.25;
   }
   .bw-roster.is-other > li {
-    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
   .bw-roster > .is-inactive {
     color: var(--ink-soft);
@@ -652,6 +662,7 @@
       column-gap: 0.625rem;
     }
     .bw-teamlist-season,
+    .bw-teamlist-note,
     .bw-teamrow-season {
       display: none;
     }

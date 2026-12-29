@@ -127,7 +127,7 @@ export function PlayerTable({ rows, nameMode, teamsById, isShort = false }: Play
               <th scope="row">
                 <span className="flex items-center gap-2.5">
                   {teamsById && (
-                    <span className="flex">
+                    <span className="bw-table-marks">
                       {row.teams.map((id) => (
                         <TeamMark key={id} team={teamsById.get(id)} className="bw-table-mark" />
                       ))}

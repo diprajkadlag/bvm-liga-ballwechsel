@@ -11,6 +11,7 @@ import { TeamMark } from '../../design/TeamMark';
 import { collectTieNotes } from '../../domain/tieNotes';
 import { getBerlinDateKey } from '../../domain/timezone';
 import type { Team, Tie, Venue } from '../../types/domain';
+import { TieNoteBadge } from './TieNoteBadge';
 
 interface TieListCardProps {
   tie: Tie;
@@ -161,16 +162,25 @@ export const TieListCard = memo(function TieListCard({
           )}
         </span>
       </Link>
-      {noteCount > 0 && onOpenComments && (
+      {noteCount > 0 && (
         <div className="bw-sp-list-comment-row">
-          <button
-            type="button"
-            className="bw-sp-list-comment-btn"
-            aria-label={`${count(noteCount, 'Kommentar oder Hinweis', 'Kommentare und Hinweise')} anzeigen`}
-            onClick={() => onOpenComments(tie)}
-          >
-            {count(noteCount, 'Kommentar', 'Kommentare')}
-          </button>
+          {onOpenComments ? (
+            <button
+              type="button"
+              className="bw-sp-list-comment-btn"
+              title={count(
+                noteCount,
+                'Kommentar oder Hinweis',
+                'Kommentare und Hinweise',
+              )}
+              aria-label={`${count(noteCount, 'Kommentar oder Hinweis', 'Kommentare und Hinweise')} anzeigen`}
+              onClick={() => onOpenComments(tie)}
+            >
+              {count(noteCount, 'Kommentar', 'Kommentare')}
+            </button>
+          ) : (
+            <TieNoteBadge tie={tie} />
+          )}
         </div>
       )}
     </li>

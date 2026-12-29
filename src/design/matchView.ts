@@ -1,6 +1,7 @@
 import { summarizeTie } from '../domain/aggregation';
 import { evaluateDiscipline } from '../domain/scoring';
 import { isAwaitingResult } from '../domain/tieStatus';
+import { getBerlinDateKey } from '../domain/timezone';
 import {
   getDisciplineOrderForTie,
   type DisciplineMatch,
@@ -102,6 +103,21 @@ export function ownTeamName(tie: Tie, team: Team | undefined): string {
   return (tie.isHome ? tie.homeTeamName : tie.awayTeamName).replace(/^1\.\s*/, '');
 }
 
+/**
+ * The captain starts a match with the button "Live". On the day of the match it
+ * also runs as soon as one game has a result: the button is easy to forget.
+ */
+export function isRunning(tie: Tie, nowMs: number = Date.now()): boolean {
+  if (tie.status !== 'scheduled') return tie.status === 'live';
+  const { winner, decidedDisciplines } = summarizeTie(tie);
+  return (
+    winner === 'pending' &&
+    decidedDisciplines > 0 &&
+    !isAwaitingResult(tie, nowMs) &&
+    getBerlinDateKey(tie.scheduledAt) <= getBerlinDateKey(new Date(nowMs))
+  );
+}
+
 export function describeTie(
   tie: Tie,
   team: Team | undefined,
@@ -181,7 +197,7 @@ export function describeTie(
   }
 
   const hasScore = summary.decidedDisciplines > 0 || tie.status === 'live';
-  if (tie.status === 'live') {
+  if (isRunning(tie, nowMs)) {
     return {
       ...base,
       state: 'live',

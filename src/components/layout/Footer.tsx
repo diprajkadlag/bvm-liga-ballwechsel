@@ -51,6 +51,7 @@ export function Footer() {
             </button>
           )}
           <Link to={withSeasonParam('/feedback')}>Feedback</Link>
+          <Link to={withSeasonParam('/feedback?section=dokumentation')}>Anleitung</Link>
           <Link to={withSeasonParam('/impressum')}>Impressum</Link>
           <Link to={withSeasonParam('/datenschutz')}>Datenschutz</Link>
         </nav>

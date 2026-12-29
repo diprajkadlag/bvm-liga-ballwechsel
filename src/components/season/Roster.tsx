@@ -158,7 +158,7 @@ function Group({
             const name = formatPlayerName(fullName, nameMode);
             const record = records.get(fullName);
             const details = [
-              isOwnTeam ? `Rang ${glueRank(player.rangCode)}` : null,
+              `Rang ${glueRank(player.rangCode)}`,
               !player.aktiv ? 'inaktiv' : null,
               player.bemerkungen || null,
             ]
@@ -166,14 +166,12 @@ function Group({
               .join(', ');
             return (
               <li key={player.id} className={player.aktiv ? undefined : 'is-inactive'}>
-                <span className="bw-roster-rank">
-                  {isOwnTeam ? player.teamLocalRank : glueRank(player.rangCode)}
-                </span>
+                {isOwnTeam && <span className="bw-roster-rank">{player.teamLocalRank}</span>}
                 <span className="min-w-0">
                   <span className={`block font-semibold break-words ${nameClass(name)}`}>
                     {name}
                   </span>
-                  {details && <span className="bw-small block break-words">{details}</span>}
+                  <span className="bw-small block break-words">{details}</span>
                 </span>
                 {record && record.played > 0 && (
                   <WinLoss wins={record.wins} losses={record.losses} />

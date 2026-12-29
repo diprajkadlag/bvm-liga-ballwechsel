@@ -30,8 +30,9 @@ interface HallDirectoryViewProps {
 }
 
 /**
- * All sports halls of the season: home halls first, then away halls sorted by
- * city, with address, route, copy and upcoming (or season) matches.
+ * All sports halls of the season: home halls, away halls with a match, and then
+ * the halls without a match. Each group is sorted by city. A hall has its
+ * address, the route, a copy button and its coming (or all) matches.
  */
 export function HallDirectoryView({
   halls,
@@ -79,11 +80,6 @@ export function HallDirectoryView({
     () => filteredHalls.filter((h) => h.isHomeHall),
     [filteredHalls],
   );
-  const awayHalls = useMemo(
-    () => filteredHalls.filter((h) => !h.isHomeHall),
-    [filteredHalls],
-  );
-
   const tiesByHallId = useMemo(() => {
     const map = new Map<string, Tie[]>();
     const relevant = [...ties]
@@ -102,6 +98,13 @@ export function HallDirectoryView({
     }
     return map;
   }, [ties, isArchivedSeason, nowMs]);
+
+  const { awayHalls, usedCount } = useMemo(() => {
+    const away = filteredHalls.filter((h) => !h.isHomeHall);
+    const used = away.filter((h) => tiesByHallId.has(h.id));
+    const quiet = away.filter((h) => !tiesByHallId.has(h.id));
+    return { awayHalls: [...used, ...quiet], usedCount: used.length };
+  }, [filteredHalls, tiesByHallId]);
 
   const handleCopyAddress = async (hall: Hall) => {
     const text = [
@@ -154,11 +157,11 @@ export function HallDirectoryView({
             {hallTies.length === 0
               ? isArchivedSeason
                 ? 'Kein Spiel'
-                : 'Kein offenes Spiel'
+                : 'Kein kommendes Spiel'
               : count(
                   hallTies.length,
-                  isArchivedSeason ? 'Spiel' : 'offenes Spiel',
-                  isArchivedSeason ? 'Spiele' : 'offene Spiele',
+                  isArchivedSeason ? 'Spiel' : 'kommendes Spiel',
+                  isArchivedSeason ? 'Spiele' : 'kommende Spiele',
                 )}
           </span>
         </div>
@@ -307,27 +310,39 @@ export function HallDirectoryView({
             </section>
           )}
 
-          {awayHalls.length > 0 && (
+          {usedCount > 0 && (
             <section className="bw-sp-hall-section">
               <h2 className="bw-title">
-                Auswärtshallen{' '}
-                <span className="font-light">{awayHalls.length}</span>
+                Auswärtshallen <span className="font-light">{usedCount}</span>
               </h2>
               <div className="bw-sp-hall-grid">
-                {visibleAwayHalls.map(renderHall)}
+                {visibleAwayHalls.slice(0, usedCount).map(renderHall)}
               </div>
-              {hasMoreHalls && (
-                <div ref={hallSentinelRef} className="bw-sp-window-row mt-6">
-                  <button
-                    type="button"
-                    className="bw-sp-window-btn"
-                    onClick={loadMoreHalls}
-                  >
-                    Weitere Hallen anzeigen ({awayHalls.length - awayCount})
-                  </button>
-                </div>
-              )}
             </section>
+          )}
+
+          {visibleAwayHalls.length > usedCount && (
+            <section className="bw-sp-hall-section">
+              <h2 className="bw-title">
+                Weitere Hallen{' '}
+                <span className="font-light">{awayHalls.length - usedCount}</span>
+              </h2>
+              <div className="bw-sp-hall-grid">
+                {visibleAwayHalls.slice(usedCount).map(renderHall)}
+              </div>
+            </section>
+          )}
+
+          {hasMoreHalls && (
+            <div ref={hallSentinelRef} className="bw-sp-window-row mt-6">
+              <button
+                type="button"
+                className="bw-sp-window-btn"
+                onClick={loadMoreHalls}
+              >
+                Mehr Hallen anzeigen ({awayHalls.length - awayCount})
+              </button>
+            </div>
           )}
         </div>
       )}

@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 
-const QUERY = '(min-width: 48rem)';
+const QUERY = '(min-width: 58rem)';
 
 function read(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia(QUERY).matches;
 }
 
-/** True when the screen has room for all columns of a table (768 px and more). */
+/** True when the screen has room for all columns of a table (928 px and more). */
 export function useIsWide(): boolean {
   const [isWide, setIsWide] = useState(read);
   useEffect(() => {

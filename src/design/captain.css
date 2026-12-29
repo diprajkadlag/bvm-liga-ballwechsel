@@ -756,7 +756,11 @@
     border-radius: 0.75rem;
     background: var(--air-deep);
   }
+  /* The third set is locked: its name stays easy to read, its fields are pale */
   .bw-sc-set-row.is-locked {
+    color: var(--ink-soft);
+  }
+  .bw-sc-set-row.is-locked .bw-sc-set-inputs {
     opacity: 0.45;
   }
   .bw-sc-set-inputs {

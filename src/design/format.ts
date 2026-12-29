@@ -118,9 +118,16 @@ export function until(iso: string, now: Date): string {
   return `in ${count(Math.round(minutes / 60), 'Stunde', 'Stunden')}`;
 }
 
-/** Keeps the number of a team on the line of its name: "Sterkrade-Nord 10". */
+/**
+ * Keeps the number of a team on the line of its name: "Sterkrade-Nord 10". Only
+ * after a very long word ("Recklinghausen J1") it can go to the next line.
+ */
 export function glueNumber(name: string): string {
-  return name.trim().replace(/\s+(\S{1,3})$/, '\u00a0$1');
+  return name
+    .trim()
+    .replace(/(\S*)\s+(\S{1,3})$/, (_all, word: string, end: string) =>
+      word.length > 13 && !word.includes('-') ? `${word} ${end}` : `${word}\u00a0${end}`,
+    );
 }
 
 /** Keeps a rank such as "7-53" on one line. The two extra signs have no width. */

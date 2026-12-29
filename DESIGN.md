@@ -10,9 +10,9 @@ Every match in badminton is a rally over one net. This design shows every match 
 | --- | --- |
 | Solid arc over the net with shuttle on the floor | Played match. Starts at the winner; the larger the win, the deeper it lands in the opponent's half (crimson = BVM won, steel blue = opponent won). |
 | Solid arc ending with shuttle on the net cord | Draw (e.g. 4:4), in ink. |
-| Arc ending in the air with a yellow shuttle | Live match. Solid when a score is known, dotted while still 0:0. A new point sends the shuttle once over the net. |
+| Arc ending in the air with a yellow shuttle | Live match: a captain tapped "Live", or it is the day of the match and one game has a result. Solid when a score is known, dotted while still 0:0. A new point sends the shuttle once over the net. |
 | Dotted start arc from a hollow ring before the net | Coming match or postponed match ("Verlegt"). |
-| Solid arc to the net, dotted behind it (muted) | Time is over, result still missing ("Offen", score `– : –`). |
+| Solid arc to the net, dotted behind it (muted) | Time is over, result still missing ("Offen", score `– : –`) or not complete (the score so far). |
 | Hollow ring on the floor, no arc | Walkover ("Kampflos"): won without playing a point. |
 | Dashed floor line, no net, no flight | Cancelled match ("Abgesagt"); empty team circles. |
 | Several arcs over one net (`ResultCourt`, `SeasonRally`, `RallySpark`) | All 6 or 8 games of one match, or all matches of a team's season (wins rise above the net cord, losses drop below). |
@@ -69,7 +69,7 @@ Phone (<= 959 px)                      Desktop (>= 960 px)
 3. **Dense Spielplan cards.** `Karten` keeps at most `24 px` to the thin divider line and `16 px` below it, and uses a compact court for upcoming and cancelled matches so two full matches are visible at `393 × 851`.
 4. **Balanced match page at 1280 px.** Below the 8 (or 6) aligned discipline flights, `Rückspiel` / `Hinspiel` and `Halle` sit under `Kommentare` beside `Tabelle` (moving `Halle` under `Tabelle` for taller threads, or setting very long threads full-width below) so neither column leaves more than `300 px` empty beside the other.
 5. **Clean team rows & expanded hall names.** `/teams` shows team mark, name, league, season sparkline and rank — never a next match. Hall abbreviations (`SpH`, `TH`, `a.d.`, `Städt.`, `Gymn.`, `-RS`, `-GS`) are written out everywhere (`expandHallName`).
-6. **Meldeliste includes players from other teams.** `roster.fromOtherTeams` renders below the team's own list under "Spieler aus anderen Mannschaften" with their rank code and win–loss record; youth rosters use "Jungen" and "Mädchen".
+6. **Meldeliste includes players from other teams.** `roster.fromOtherTeams` renders below the team's own list under "Spieler aus anderen Mannschaften": name, "Rang 6-42" below it, and the win–loss record; youth rosters use "Jungen" and "Mädchen".
 
 ## Shared parts (`src/design/`)
 

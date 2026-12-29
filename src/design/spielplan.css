@@ -336,15 +336,11 @@
   .bw-sp-team-opt .bw-mark {
     --mark: 1.75rem;
   }
-  .bw-sp-team-opt .bw-sp-mark-all {
-    background: var(--air-deep);
+  .bw-sp-mark-all {
+    background: var(--air);
     color: var(--ink);
     font-size: 0.6875rem;
     font-weight: 700;
-  }
-  .bw-sp-team-opt[aria-pressed="true"] .bw-sp-mark-all {
-    background: var(--air);
-    color: var(--ink);
   }
   .bw-dialog-head > .bw-icon-btn {
     flex: none;
@@ -608,7 +604,7 @@
     }
   }
   .bw-sp-card[data-kind="cancelled"] {
-    opacity: 0.76;
+    opacity: 0.9;
   }
   .bw-sp-card .bw-name {
     overflow-wrap: break-word;
@@ -884,6 +880,10 @@
     }
     .bw-sp-rows .bw-row-mark {
       --mark: 2.125rem;
+    }
+    .bw-sp-rows .bw-row-day {
+      font-size: 0.875rem;
+      font-stretch: 82%;
     }
     .bw-sp-rows .bw-sp-time-pill {
       padding: 0.125rem 0.3125rem;
@@ -1236,7 +1236,7 @@
     border-top-right-radius: 0;
   }
   .bw-sp-tl-item[data-kind="cancelled"] {
-    opacity: 0.74;
+    opacity: 0.9;
   }
   @media (hover: hover) {
     .bw-sp-tl-item:hover {

@@ -6,7 +6,7 @@ import { TabLine } from '../../design/Choice';
 import { count, glueNumber } from '../../design/format';
 import { Icon } from '../../design/Icon';
 import { MatchRow, MatchRows } from '../../design/MatchRow';
-import { describeTie, venueOf } from '../../design/matchView';
+import { describeTie, isRunning, venueOf } from '../../design/matchView';
 import { SectionHead } from '../../design/SectionHead';
 import { Empty, Loading, Note } from '../../design/States';
 import { isCurrentOrAhead } from '../../domain/tieStatus';
@@ -199,7 +199,7 @@ function Overview({
   const standings = standingsByTeamId.get(team.id);
   const current = isArchivedSeason
     ? undefined
-    : (ties.find((tie) => tie.status === 'live') ??
+    : (ties.find((tie) => isRunning(tie, nowMs)) ??
       ties.find((tie) => isCurrentOrAhead(tie, nowMs)));
   const best = useMemo(
     () => computePlayerStats(ties, { teamId: team.id, sortBy: 'wins' }).slice(0, 5),

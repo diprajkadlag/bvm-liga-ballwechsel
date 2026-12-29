@@ -1,9 +1,8 @@
 import { useMemo } from 'react';
-import { dayShort, glueNumber } from '../../design/format';
+import { glueNumber } from '../../design/format';
 import { describeTie, type MatchView } from '../../design/matchView';
 import { RallySpark } from '../../design/RallySpark';
 import { TeamMark } from '../../design/TeamMark';
-import { isCurrentOrAhead } from '../../domain/tieStatus';
 import type { Team, TeamStandings, Tie } from '../../types/domain';
 
 interface TeamListProps {
@@ -52,7 +51,6 @@ export function TeamList({
       <ul>
         {teams.map((team) => {
           const views = viewsByTeam.get(team.id) ?? [];
-          const next = views.find((view) => isCurrentOrAhead(view.tie, now.getTime()));
           const table = standingsByTeamId.get(team.id)?.rows ?? [];
           const place = table.find((row) => row.isBvm)?.rank;
           return (
@@ -61,7 +59,7 @@ export function TeamList({
                 type="button"
                 className="bw-teamrow"
                 onClick={() => onChoose(team.id)}
-                aria-label={rowLabel(team, place, table.length, next)}
+                aria-label={rowLabel(team, place, table.length)}
               >
                 <TeamMark team={team} className="bw-teamrow-mark" />
                 <span className="bw-teamrow-info">
@@ -97,16 +95,10 @@ function rowLabel(
   team: Team,
   place: number | undefined,
   size: number,
-  next: MatchView | undefined,
 ): string {
   return [
     `${team.shortName}, ${team.division}`,
     place ? `Platz ${place} von ${size}` : null,
-    next
-      ? `nächstes Spiel ${dayShort(next.tie.scheduledAt)} ${
-          next.tie.isHome ? 'gegen' : 'bei'
-        } ${next.opponentName}`
-      : null,
   ]
     .filter(Boolean)
     .join(', ');

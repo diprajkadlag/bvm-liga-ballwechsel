@@ -7,7 +7,26 @@
   "design": {
     "name": "Ballwechsel",
     "prefix": "ballw",
-    "tests": []
+    "tests": [
+      "src/__tests__/MatchDetailPage.test.tsx",
+      "src/__tests__/clubLogo.test.tsx",
+      "src/__tests__/courtScorer.test.tsx",
+      "src/__tests__/errorPages.test.tsx",
+      "src/__tests__/feedback.test.tsx",
+      "src/__tests__/matchReportModal.test.tsx",
+      "src/__tests__/matchdayPages.test.tsx",
+      "src/__tests__/multiSeason.test.tsx",
+      "src/__tests__/officialComments.test.tsx",
+      "src/__tests__/playersFromOtherTeams.test.tsx",
+      "src/__tests__/pwa.test.tsx",
+      "src/__tests__/repairCaptainCloud.test.tsx",
+      "src/__tests__/repairCaptainScreens.test.tsx",
+      "src/__tests__/repairDataViews.test.tsx",
+      "src/__tests__/repairReport.test.tsx",
+      "src/__tests__/repairView.test.tsx",
+      "src/__tests__/runningMatch.test.ts",
+      "src/__tests__/scheduleSorting.test.tsx"
+    ]
   },
   "scripts": {
     "dev": "vite",

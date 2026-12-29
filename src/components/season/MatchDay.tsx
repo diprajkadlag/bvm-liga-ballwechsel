@@ -6,7 +6,13 @@ import { count, dayShort, dayToIso } from '../../design/format';
 import { Icon } from '../../design/Icon';
 import { MatchCard } from '../../design/MatchCard';
 import { MatchRow, MatchRows } from '../../design/MatchRow';
-import { describeTie, venueOf, type MatchState, type MatchView } from '../../design/matchView';
+import {
+  describeTie,
+  isRunning,
+  venueOf,
+  type MatchState,
+  type MatchView,
+} from '../../design/matchView';
 import { formatFullDateHeading } from '../../domain/liveDateStrip';
 import type { Tie } from '../../types/domain';
 import { LiveMatch } from './LiveMatch';
@@ -53,7 +59,7 @@ export function MatchDay({ dateKey, isToday, ties, now }: MatchDayProps) {
   const lines = groups.filter((group) => group !== large);
 
   const activeDayTies = ties.filter((tie) => tie.status !== 'cancelled');
-  const liveCount = activeDayTies.filter((tie) => tie.status === 'live').length;
+  const liveCount = activeDayTies.filter((tie) => isRunning(tie, now.getTime())).length;
   const openTodayCount = activeDayTies.filter(
     (tie) => tie.status !== 'completed',
   ).length;

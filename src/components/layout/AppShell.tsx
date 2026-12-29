@@ -5,6 +5,7 @@ import { useLeagueData } from '../../context/LeagueDataContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Button, IconButton } from '../../design/Button';
 import { Icon, type IconName } from '../../design/Icon';
+import { isRunning } from '../../design/matchView';
 import { PREVIEW_NOTE } from '../../design/preview';
 import { ClubLogo } from '../brand/ClubLogo';
 import { InstallAppBanner } from '../pwa/InstallAppBanner';
@@ -64,7 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { isUnlocked, openPinModal, lock } = useCaptainAuth();
   const { pathname } = useLocation();
   const active = activeNav(pathname);
-  const liveCount = useMemo(() => ties.filter((t) => t.status === 'live').length, [ties]);
+  const liveCount = useMemo(() => ties.filter((t) => isRunning(t)).length, [ties]);
   const currentId = seasons.find((s) => s.status === 'active')?.id;
 
   const [, section = '', tieId = ''] = pathname.split('/');

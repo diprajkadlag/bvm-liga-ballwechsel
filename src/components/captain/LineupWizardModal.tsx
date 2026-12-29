@@ -742,7 +742,7 @@ export function LineupWizardModal({
                         handleAddCustomBvm();
                       }
                     }}
-                    placeholder="Anderen Namen eintippen …"
+                    placeholder="Anderer Name"
                     className="bw-input"
                   />
                   <Button onClick={handleAddCustomBvm}>Übernehmen</Button>
@@ -786,7 +786,7 @@ export function LineupWizardModal({
                     onChange={(event) =>
                       setOppSlotAt(stepIdx, idx, event.target.value)
                     }
-                    placeholder={`Gegner Spieler/in ${idx + 1}`}
+                    placeholder={`Gegner ${idx + 1}`}
                     className="bw-input"
                   />
                 ))}
@@ -998,7 +998,7 @@ export function LineupWizardModal({
                           onChange={(event) =>
                             setOppSlotAt(discIdx, slotIdx, event.target.value)
                           }
-                          placeholder={`Gegner Spieler/in ${slotIdx + 1}`}
+                          placeholder={`Gegner ${slotIdx + 1}`}
                           className="bw-input"
                         />
                       ))}

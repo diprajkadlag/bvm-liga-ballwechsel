@@ -188,6 +188,10 @@ export function TeamsPage() {
           />
         ))}
       </div>
+      <p className="bw-small bw-teamlist-note mt-8">
+        Saison: Endet ein Bogen über der Linie, hat BVM gewonnen. Endet er darunter, hat BVM
+        verloren. Punkte sind kommende Spiele.
+      </p>
     </div>
   );
 }

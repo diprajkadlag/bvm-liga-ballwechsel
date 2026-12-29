@@ -397,6 +397,7 @@ function DayTimeline({
               to={withSeasonParam(`/match/${tie.id}`)}
               className="bw-sp-tl-item"
               data-kind={kind}
+              data-state={view.state}
               data-bvm-win={
                 view.isPlayed
                   ? view.state === 'win'

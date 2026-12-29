@@ -1,48 +1,51 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useSavedScrollY } from '../layout/usePageChange';
+
+const DEFAULT_STEP = 12;
 
 /** Matches of one team. Such a short list is drawn in one step. */
 export const SHORT_LIST = 20;
 
 interface GrowingOptions {
-  /** Number of items rendered on the first screen before scrolling. */
+  /** Optional floor for items rendered on the first screen. */
   initial?: number;
-  /** Number of items added each time the reader nears the end. */
+  /** Number of items added in each step (defaults to 12). */
   step?: number;
   /** Minimum count needed right away (e.g. for a `?date=` target). */
   minCount?: number;
 }
 
 /**
- * Progressive list window that keeps the first view lean (well under 1,500
- * elements) while growing seamlessly as the reader scrolls down, restoring
- * the exact scroll position after Back, and expanding everything for printing.
+ * Number of matches that a long list draws now. It starts with the matches of
+ * the first screen (after "back": down to the old position) and grows in small
+ * steps, so a slow phone shows the page early. Soon all matches are in the page,
+ * because the search of the browser and the print need them.
  */
 export function useGrowingCount(
   total: number,
   listKey: string,
   heightPerMatch: number,
-  { initial = 18, step = 18, minCount = 0 }: GrowingOptions = {},
+  { initial = 0, step = DEFAULT_STEP, minCount = 0 }: GrowingOptions = {},
 ) {
   const savedY = useSavedScrollY();
   const sentinelRef = useRef<HTMLDivElement>(null);
-  const startCount = Math.max(
-    initial,
-    minCount,
-    savedY > 0
-      ? Math.ceil((savedY + window.innerHeight * 1.2) / heightPerMatch)
-      : 0,
-  );
+  const matchesDownTo = (y: number) =>
+    Math.max(
+      initial,
+      minCount,
+      Math.ceil((y + window.innerHeight) / heightPerMatch),
+    );
   const [drawn, setDrawn] = useState(() => ({
     listKey,
-    count: startCount,
+    count: matchesDownTo(savedY),
   }));
 
+  // Another filter gives a new list
   const current =
     drawn.listKey === listKey
       ? Math.max(drawn.count, minCount)
-      : Math.max(initial, minCount);
+      : matchesDownTo(0);
   const isComplete = total <= SHORT_LIST || current >= total;
 
   const loadMore = useCallback(() => {
@@ -57,28 +60,20 @@ export function useGrowingCount(
 
   useEffect(() => {
     if (isComplete) return undefined;
+    const timer = window.setTimeout(() =>
+      setDrawn({ listKey, count: Math.min(total, current + step) }),
+    );
+    return () => window.clearTimeout(timer);
+  }, [isComplete, listKey, current, step, total]);
+
+  // A print does not wait for the next steps. A layout effect listens from the
+  // first moment, so no print can come too early.
+  useLayoutEffect(() => {
+    if (isComplete) return undefined;
     const drawAll = () => flushSync(() => setDrawn({ listKey, count: total }));
     window.addEventListener('beforeprint', drawAll);
-
-    const node = sentinelRef.current;
-    const observer =
-      node && typeof IntersectionObserver !== 'undefined'
-        ? new IntersectionObserver(
-            (entries) => {
-              if (entries.some((entry) => entry.isIntersecting)) {
-                loadMore();
-              }
-            },
-            { rootMargin: '600px 0px' },
-          )
-        : null;
-    if (node && observer) observer.observe(node);
-
-    return () => {
-      window.removeEventListener('beforeprint', drawAll);
-      observer?.disconnect();
-    };
-  }, [isComplete, listKey, total, loadMore]);
+    return () => window.removeEventListener('beforeprint', drawAll);
+  }, [isComplete, listKey, total]);
 
   return {
     count: isComplete ? total : current,
